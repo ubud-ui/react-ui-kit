@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+* Token semantik (background, card, border, dst) light & dark.
+* Semua palet warna (skala brand primary/secondary/tertiary, semantic
+* warning/success/danger/orange/purple, dan palet Tailwind --tw-*) hidup di
+* theme-palette.css yang di-generate oleh
+* scripts/generate-theme-palette.cjs — jangan tambahkan palet manual di sini.
+*/
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --body: 0 0% 98%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 3.9%;
+    --chart-1: oklch(0.646 0.222 41.116);
+    --chart-2: oklch(0.6 0.118 184.704);
+    --chart-3: oklch(0.398 0.07 227.392);
+    --chart-4: oklch(0.828 0.189 84.429);
+    --chart-5: oklch(0.769 0.188 70.08);
+    /*
+    * Radius 0.5rem terasa kaku; 0.75rem membuat input dan button tampil
+    * lebih halus dan profesional (mengikuti standard MagangHub).
+    * rounded-lg = var(--radius), rounded-md = radius - 2px, rounded-sm = radius - 4px.
+    */
+    --radius: 0.75rem;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+  .dark {
+    --background: 240 6% 10%;
+    --body: 240 6% 6%;
+    --foreground: 0 0% 95%;
+    --card: 240 6% 10%;
+    --card-foreground: 0 0% 95%;
+    --popover: 240 5% 12%;
+    --popover-foreground: 0 0% 95%;
+    --muted: 240 5% 16%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 240 5% 16%;
+    --accent-foreground: 0 0% 95%;
+    --border: 240 5% 20%;
+    --input: 240 5% 22%;
+    --ring: 240 5% 70%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+/*
+---break---
+*/
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-body text-foreground;
+    pointer-events: auto !important;
+  }
+}
+
+@layer components {
+  .sticky-shadow-right {
+    @apply sticky left-0 z-10;
+  }
+
+  .sticky-shadow-right::after {
+    content: "";
+    @apply absolute top-0 right-0 h-full w-2;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.1), transparent);
+  }
+
+  .sticky-shadow-left {
+    @apply sticky right-0 z-10;
+  }
+
+  .sticky-shadow-left::before {
+    content: "";
+    @apply absolute top-0 left-0 h-full w-2;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.1), transparent);
+  }
+
+  .sticky-left {
+    @apply sticky right-0 z-10;
+  }
+}
+
+/*
+---break---
+*/
+
+@layer utilities {
+  /* Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* IE, Edge and Firefox */
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+}
+
+/*
+* Toast (sonner): the built-in icon wrapper is locked to 16x16px, while our
+* badge icons are 20px plus a ring glow — the badge overflows the wrapper
+* and visually collides with the toast title. Widen the wrapper to the
+* badge size and give it a proper gap to the text.
+*/
+[data-sonner-toast] [data-icon] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: 0.75rem;
+}
