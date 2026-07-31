@@ -11,15 +11,14 @@ import { ConfirmationDialog } from "../confirmation-dialog";
 // inset/height/rounding-nya menang di tailwind-merge.
 export const floatingSheetClass = "inset-y-2 right-2 h-auto max-w-[calc(100vw-1rem)] rounded-2xl border shadow-2xl overflow-hidden";
 
-// Class pasangan untuk tombol close bawaan SheetContent (closeClassName):
-// mengubah X polos jadi tombol ghost bundar dengan border dan hover feedback.
-// Override data-[state=open] diperlukan karena SheetContent memberi
-// bg-secondary ke tombol close saat sheet terbuka.
-export const floatingSheetCloseClass =
-  "right-4 top-4 z-30 flex size-8 items-center justify-center rounded-full border border-border bg-background/80 text-muted-foreground opacity-100 shadow-sm backdrop-blur transition-colors hover:bg-accent hover:text-foreground focus:ring-offset-1 data-[state=open]:bg-background/80 data-[state=open]:hover:bg-accent";
+/**
+ * @deprecated Style tombol close bundar kini sudah jadi default SheetContent —
+ * tidak perlu dipasang lagi. Dipertahankan hanya untuk kompatibilitas.
+ */
+export const floatingSheetCloseClass = "";
 
-// Icon sedikit lebih besar menyesuaikan hit area bundar yang lebih lega.
-export const floatingSheetCloseIconClass = "size-4";
+/** @deprecated Icon close default SheetContent sudah berukuran sama (size-4). */
+export const floatingSheetCloseIconClass = "";
 
 export type FloatingSheetProps = {
   open: boolean;
@@ -64,12 +63,8 @@ export const FloatingSheet = ({ open, onOpenChange, confirmClose, confirmDescrip
   return (
     <>
       <Sheet open={open} onOpenChange={handleSheetOpenChange}>
-        <SheetContent
-          side="right"
-          className={cn(contentClassName, floatingSheetClass)}
-          closeClassName={floatingSheetCloseClass}
-          closeIconClassName={floatingSheetCloseIconClass}
-        >
+        {/* Tombol close bundar sudah bawaan SheetContent */}
+        <SheetContent side="right" className={cn(contentClassName, floatingSheetClass)}>
           {typeof children === "function" ? children(requestClose) : children}
         </SheetContent>
       </Sheet>

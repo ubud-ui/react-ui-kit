@@ -61,7 +61,7 @@ const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
 
   return (
     <FormItemContext.Provider value={{ id }}>
-      <div ref={ref} className={cn("gap-2", className)} {...props} />
+      <div ref={ref} className={cn("grid gap-2", className)} {...props} />
     </FormItemContext.Provider>
   );
 });
@@ -69,11 +69,17 @@ FormItem.displayName = "FormItem";
 
 const FormLabel = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
->(({ className, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & { required?: boolean }
+>(({ className, required, children, ...props }, ref) => {
   const { error, formItemId } = useFormField();
 
-  return <Label ref={ref} className={cn(error && "text-destructive", className)} htmlFor={formItemId} {...props} />;
+  return (
+    <Label ref={ref} className={cn(error && "text-destructive", className)} htmlFor={formItemId} {...props}>
+      {children}
+      {/* Penanda field wajib diisi — standar label form ui-kit */}
+      {required && <span className="ml-0.5 text-destructive">*</span>}
+    </Label>
+  );
 });
 FormLabel.displayName = "FormLabel";
 

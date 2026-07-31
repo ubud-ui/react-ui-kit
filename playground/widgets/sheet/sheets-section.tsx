@@ -59,7 +59,7 @@ export const SheetsSection = () => {
               <div>Sheet Title</div>
             </SheetTitle>
           </SheetHeader>
-          <div className="mt-6 text-sm text-muted-foreground">
+          <div className="mt-5 text-sm text-muted-foreground">
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Nemo nesciunt, delectus quo, aperiam at placeat nisi accusantium
             laboriosam adipisci beatae reiciendis.
           </div>
@@ -128,10 +128,12 @@ const [open, setOpen] = useState(false);
   {/* side: "top" | "bottom" | "right" | "left"
      + varian rounded: "topRounded" | "bottomRounded" | "rightRounded" | "leftRounded" */}
   <SheetContent side="right" className="sm:!max-w-xl overflow-y-auto">
+    {/* SheetHeader punya border bawah full-width bawaan.
+       Konten polos (tanpa SheetBody) perlu margin sendiri, mis. mt-5 */}
     <SheetHeader>
       <SheetTitle>Judul Sheet</SheetTitle>
     </SheetHeader>
-    <div className="mt-6">Konten sheet di sini.</div>
+    <div className="mt-5">Konten sheet di sini.</div>
   </SheetContent>
 </Sheet>
 `}
@@ -151,7 +153,7 @@ const [open, setOpen] = useState(false);
       <SheetHeader>
         <SheetTitle>Form Contoh</SheetTitle>
       </SheetHeader>
-      <SheetBody>{/* konten panjang → scroll di body */}</SheetBody>
+      <SheetBody>{/* konten panjang → scroll di body (py-5 bawaan, scroll mepet border) */}</SheetBody>
       <SheetFooter>
         <Button variant="outline" onClick={requestClose}>Batal</Button>
         <Button onClick={() => setOpen(false)}>Simpan</Button>

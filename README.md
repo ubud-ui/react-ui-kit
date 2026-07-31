@@ -136,6 +136,7 @@ Setiap komponen punya dokumentasi markdown di folder [`docs/`](./docs) — beris
 | [Selection](./docs/selection.md)     | `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `Toggle`, `ToggleGroup` |
 | [Date Picker](./docs/date-picker.md) | `DatePicker`, `DateRangePicker`, `Calendar`                                     |
 | [Combobox](./docs/combobox.md)       | `Combobox` — searchable select, server-side search                              |
+| [Form Standar](./docs/form.md)       | `Form`, `FormField`, `FormSection` — aturan standar form (RHF + zod)            |
 
 ### Tampilan Data
 
@@ -218,7 +219,7 @@ npm run dev:playground
 
 Then open http://localhost:4200 in your browser.
 
-A live version of the playground is deployed automatically to GitHub Pages on every push to `master`:
+Prefer not to run it locally? Check out the live playground to explore all components interactively:
 **https://ubud-ui.github.io/react-ui-kit/**
 
 ## ⚙️ Available Commands

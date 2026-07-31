@@ -102,9 +102,9 @@ export type SidebarTemplateProps = PropsWithChildren<{
 }>;
 
 const RailTooltip = ({ title, description }: { title: string; description?: string }) => (
-  <TooltipContent side="right" sideOffset={12} className="bg-gray-900 text-white rounded-lg px-3 py-2 shadow-xl max-w-56">
+  <TooltipContent side="right" sideOffset={12} className="rounded-lg px-3 py-2 shadow-xl max-w-56">
     <p className="text-sm font-semibold leading-tight">{title}</p>
-    {description && <p className="text-xs text-white/70 mt-0.5">{description}</p>}
+    {description && <p className="text-xs text-background/70 mt-0.5">{description}</p>}
   </TooltipContent>
 );
 
@@ -337,8 +337,10 @@ const SidebarPanel = ({
   );
 };
 
-// Area konten: card putih rounded dengan topbar sticky (slot start/center/end)
-// dan trigger sidebar untuk mobile.
+// Area konten: card putih rounded dengan topbar tetap (slot start/center/end)
+// dan trigger sidebar untuk mobile. Topbar berada DI LUAR scroll container
+// supaya scrollbar mulai tepat di bawah topbar — tidak menabrak/tertutup
+// header (penting sejak scrollbar custom selalu terlihat, bukan overlay).
 const TemplateContent = ({
   children,
   topbarStart,
@@ -354,9 +356,14 @@ const TemplateContent = ({
   contentClassName?: string;
 }>) => (
   <div className="flex-1 min-w-0 pr-4 py-4 pl-4 md:pl-0 md:peer-data-[state=expanded]:pl-4 transition-[padding] duration-200 ease-linear overflow-hidden relative">
-    <div className={cn("w-full bg-white overflow-y-auto rounded-xl border border-gray-200 h-[calc(100vh_-_32px)]", contentClassName)}>
+    <div
+      className={cn(
+        "flex w-full flex-col overflow-hidden bg-white rounded-xl border border-gray-200 h-[calc(100vh_-_32px)]",
+        contentClassName,
+      )}
+    >
       {showTopbar && (
-        <nav className="sticky z-40 transition-all w-full top-0">
+        <nav className="z-40 w-full shrink-0 transition-all">
           <div className="border-gray-200 bg-white transition-all border-b">
             <div className="flex items-center justify-between gap-2 h-full px-3 sm:px-4 py-2 min-h-[52px]">
               <div className="flex items-center gap-1 min-w-0">
@@ -369,7 +376,9 @@ const TemplateContent = ({
           </div>
         </nav>
       )}
-      <div className="py-6">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="py-6">{children}</div>
+      </div>
     </div>
   </div>
 );

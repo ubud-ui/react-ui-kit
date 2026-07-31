@@ -32,10 +32,12 @@ const [open, setOpen] = useState(false);
 
 <Sheet open={open} onOpenChange={setOpen}>
   <SheetContent side="right" className="sm:!max-w-xl overflow-y-auto">
+    {/* SheetHeader punya border bawah full-width bawaan.
+       Konten polos (tanpa SheetBody) perlu margin sendiri, mis. mt-5 */}
     <SheetHeader>
       <SheetTitle>Judul Sheet</SheetTitle>
     </SheetHeader>
-    <div className="mt-6">Konten sheet di sini.</div>
+    <div>Konten sheet di sini.</div>
   </SheetContent>
 </Sheet>;
 ```
@@ -53,7 +55,8 @@ const [open, setOpen] = useState(false);
       <SheetHeader>
         <SheetTitle>Form Contoh</SheetTitle>
       </SheetHeader>
-      <SheetBody>{/* konten panjang → scroll di body */}</SheetBody>
+      <SheetBody>{/* konten panjang → scroll di body (py-5 bawaan, scroll mepet border) */}</SheetBody>
+      {/* SheetFooter punya border atas full-width bawaan (pasangan SheetHeader) */}
       <SheetFooter>
         <Button variant="outline" onClick={requestClose}>
           Batal
@@ -66,6 +69,8 @@ const [open, setOpen] = useState(false);
 ```
 
 > Setelah submit sukses, tutup langsung dengan `setOpen(false)` (lewati konfirmasi). Tombol "Batal" pakai `requestClose` agar tetap terkonfirmasi.
+
+> Untuk **form** di dalam sheet (react-hook-form + zod, penempatan tombol submit di `SheetFooter`), ikuti standar di [docs/form.md](./form.md).
 
 ## Drawer
 

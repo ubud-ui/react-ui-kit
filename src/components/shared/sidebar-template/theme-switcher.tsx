@@ -44,9 +44,9 @@ export const ThemeSwitcher = ({ control }: { control: SidebarTemplateThemeContro
             </button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={12} className="bg-gray-900 text-white rounded-lg px-3 py-2 shadow-xl max-w-56">
+        <TooltipContent side="right" sideOffset={12} className="rounded-lg px-3 py-2 shadow-xl max-w-56">
           <p className="text-sm font-semibold leading-tight">Tema Tampilan</p>
-          <p className="text-xs text-white/70 mt-0.5">Terang, gelap, atau ikuti sistem</p>
+          <p className="text-xs text-background/70 mt-0.5">Terang, gelap, atau ikuti sistem</p>
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" side="right" className="w-44">

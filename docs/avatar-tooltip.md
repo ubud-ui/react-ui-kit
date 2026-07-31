@@ -37,6 +37,21 @@ import { Avatar, AvatarFallback, AvatarImage, Tooltip, TooltipContent, TooltipTr
 </Tooltip>
 ```
 
+### Variant
+
+Default tooltip monokrom mengikuti theme (hitam di light mode, putih di dark mode). Gunakan `variant` bila perlu tampilan lain:
+
+| Variant   | Tampilan                                                 |
+| --------- | -------------------------------------------------------- |
+| `default` | Monokrom — `bg-foreground text-background` (theme-aware) |
+| `primary` | Warna primary theme                                      |
+| `outline` | Latar popover dengan border + shadow                     |
+
+```tsx
+<TooltipContent variant="primary">Aksi utama</TooltipContent>
+<TooltipContent variant="outline">Info netral</TooltipContent>
+```
+
 ## Catatan
 
 - `TooltipContent` menerima `side` (`top`/`right`/`bottom`/`left`) dan `sideOffset` untuk mengatur posisi.

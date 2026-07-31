@@ -18,6 +18,18 @@ export const AvatarsSection = () => (
         </TooltipTrigger>
         <TooltipContent>Tooltip dari ui-kit</TooltipContent>
       </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="outline">Variant primary</Button>
+        </TooltipTrigger>
+        <TooltipContent variant="primary">Warna primary theme</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="outline">Variant outline</Button>
+        </TooltipTrigger>
+        <TooltipContent variant="outline">Latar popover dengan border</TooltipContent>
+      </Tooltip>
     </Row>
     <UsageDocs>
       <CodeSnippet
@@ -38,6 +50,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@ubud-ui/react-ui-kit";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ubud-ui/react-ui-kit";
 
 // asChild → trigger menempel ke elemen anak tanpa wrapper tambahan
+// variant: default (monokrom mengikuti theme) | primary | outline
 <Tooltip>
   <TooltipTrigger asChild>
     <Button variant="outline">Hover saya</Button>

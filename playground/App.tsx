@@ -21,6 +21,7 @@ import {
   CalendarDaysIcon,
   ChartBarIcon,
   CircleStackIcon,
+  ClipboardDocumentListIcon,
   Cog6ToothIcon,
   CursorArrowRaysIcon,
   GlobeAltIcon,
@@ -76,6 +77,14 @@ const menus: SidebarTemplateMenuItem[] = [
   { id: "selections", title: "Select & Kontrol", icon: ListBulletIcon, path: "#selections", section: "Form & Input" },
   { id: "dates", title: "Date Picker", icon: CalendarDaysIcon, path: "#dates", section: "Form & Input" },
   { id: "combobox", title: "Combobox", icon: SwatchIcon, path: "#combobox", section: "Form & Input" },
+  {
+    id: "form",
+    title: "Form Standar",
+    tooltip: "FormSection, FormField, validasi zod, form di Sheet",
+    icon: ClipboardDocumentListIcon,
+    path: "#form",
+    section: "Form & Input",
+  },
   // Tampilan Data
   {
     id: "tables",
@@ -231,7 +240,7 @@ export default function App() {
             <Showcase />
           </DemoRoutes>
         </SidebarTemplate>
-        <Toaster />
+        <Toaster position="top-right" />
       </NavigationProvider>
     </ThemeProvider>
   );

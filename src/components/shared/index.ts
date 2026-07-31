@@ -21,6 +21,7 @@ export { Pagination as SharedPagination } from "./pagination";
 export * from "./combobox";
 export * from "./confirmation-dialog";
 export * from "./floating-sheet";
+export * from "./form-section";
 export * from "./storage";
 export * from "./chunk-storage";
 export * from "./theme-provider";

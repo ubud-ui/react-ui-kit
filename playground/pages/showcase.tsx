@@ -6,6 +6,7 @@ import { ButtonsSection } from "../widgets/button/buttons-section";
 import { CarouselsSection } from "../widgets/carousel/carousels-section";
 import { ChunkStorageSection } from "../widgets/chunk-storage/chunk-storage-section";
 import { ComboboxSection } from "../widgets/combobox/combobox-section";
+import { FormsSection } from "../widgets/form/forms-section";
 import { DatesSection } from "../widgets/date-picker/dates-section";
 import { DialogsSection } from "../widgets/dialog/dialogs-section";
 import { DropdownsSection } from "../widgets/dropdown/dropdowns-section";
@@ -37,6 +38,7 @@ export const Showcase = () => (
     <SelectionsSection />
     <DatesSection />
     <ComboboxSection />
+    <FormsSection />
     <TablesSection />
     <AccordionsSection />
     <FeedbackSection />
