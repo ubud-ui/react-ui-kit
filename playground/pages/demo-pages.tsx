@@ -24,6 +24,7 @@ import {
 import { ArrowUturnLeftIcon, HomeIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { stripBase, withBase } from "../shared/base-path";
 
 /**
  * Demo app-shell: halaman list produk (filter via query params) + halaman
@@ -199,7 +200,7 @@ const DemoTopBar = ({ breadcrumb }: { breadcrumb: ReactNode }) => {
       onSearch={setKeyword}
       onSelect={(item) => {
         setMobileSearchOpen(false);
-        push(`/demo/products/${item.id}`);
+        push(withBase(`/demo/products/${item.id}`));
       }}
     />
   );
@@ -259,7 +260,7 @@ const homeCrumb = {
       <HomeIcon className="size-3.5" /> Playground
     </>
   ),
-  href: "/",
+  href: withBase("/"),
 };
 
 const ProductListPage = () => {
@@ -276,7 +277,7 @@ const ProductListPage = () => {
     if (value) next.set(key, value);
     else next.delete(key);
     const qs = next.toString();
-    replace(`/demo/products${qs ? `?${qs}` : ""}`);
+    replace(withBase(`/demo/products${qs ? `?${qs}` : ""}`));
   };
 
   const filtered = PRODUCTS.filter(
@@ -330,7 +331,7 @@ const ProductListPage = () => {
               <p className="line-clamp-2 text-sm text-muted-foreground">{product.description}</p>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold">{product.price}</span>
-                <Button size="sm" variant="outline" onClick={() => push(`/demo/products/${product.id}`)}>
+                <Button size="sm" variant="outline" onClick={() => push(withBase(`/demo/products/${product.id}`))}>
                   Lihat Detail
                 </Button>
               </div>
@@ -350,14 +351,17 @@ const ProductDetailPage = ({ productId }: { productId: string }) => {
   const product = PRODUCTS.find((item) => item.id === productId);
 
   // Link "Produk" di breadcrumb kembali ke list LENGKAP dengan query params
-  // filter terakhir — diambil dari riwayat navigasi provider.
-  const listHref = previousPath?.startsWith("/demo/products?") || previousPath === "/demo/products" ? previousPath : "/demo/products";
+  // filter terakhir — diambil dari riwayat navigasi provider. previousPath
+  // berisi pathname browser mentah, jadi base dibuang dulu saat dicocokkan.
+  const prevAppPath = previousPath ? stripBase(previousPath) : null;
+  const listHref =
+    prevAppPath?.startsWith("/demo/products?") || prevAppPath === "/demo/products" ? previousPath! : withBase("/demo/products");
 
   if (!product) {
     return (
       <div className="flex flex-col items-center gap-3 py-16">
         <p className="text-sm text-muted-foreground">Produk tidak ditemukan.</p>
-        <Button variant="outline" onClick={() => push("/demo/products")}>
+        <Button variant="outline" onClick={() => push(withBase("/demo/products"))}>
           Kembali ke daftar
         </Button>
       </div>
@@ -409,7 +413,7 @@ const BackToShowcaseButton = () => {
   const { push } = useNavigationHistory();
 
   return (
-    <Button className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full shadow-lg" onClick={() => push("/")}>
+    <Button className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full shadow-lg" onClick={() => push(withBase("/"))}>
       <ArrowUturnLeftIcon className="size-4 mr-1.5" />
       Kembali ke Showcase
     </Button>
@@ -419,7 +423,9 @@ const BackToShowcaseButton = () => {
 /** Router mini berbasis NavigationProvider — cukup untuk kebutuhan playground. */
 export const DemoRoutes = ({ children }: { children: ReactNode }) => {
   const { currentPath } = useNavigationHistory();
-  const pathname = currentPath.split("?")[0];
+  // currentPath dari provider = pathname browser mentah (termasuk base
+  // deployment, mis. "/react-ui-kit/..." di GitHub Pages) — strip dulu.
+  const pathname = stripBase(currentPath.split("?")[0]);
 
   if (pathname.startsWith("/demo/products/")) {
     return (

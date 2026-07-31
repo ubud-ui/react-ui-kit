@@ -216,18 +216,23 @@ npm install
 npm run dev:playground
 ```
 
-Then open http://localhost:5173 in your browser.
+Then open http://localhost:4200 in your browser.
+
+A live version of the playground is deployed automatically to GitHub Pages on every push to `master`:
+**https://ubud-ui.github.io/react-ui-kit/**
 
 ## ⚙️ Available Commands
 
-| Command                  | Description                                          |
-| ------------------------ | ---------------------------------------------------- |
-| `npm run build`          | Build library (ESM, CJS, and type definitions) + CSS |
-| `npm run build:css`      | Build Tailwind stylesheet to `outputs/styles.css`    |
-| `npm run generate:theme` | Regenerate `src/styles/theme-palette.css` palettes   |
-| `npm run dev`            | Start tsup in watch mode                             |
-| `npm run dev:playground` | Run Vite playground locally                          |
-| `npm test`               | Placeholder (no tests yet)                           |
+| Command                      | Description                                            |
+| ---------------------------- | ------------------------------------------------------ |
+| `npm run build`              | Build library (ESM, CJS, and type definitions) + CSS   |
+| `npm run build:css`          | Build Tailwind stylesheet to `outputs/styles.css`      |
+| `npm run generate:theme`     | Regenerate `src/styles/theme-palette.css` palettes     |
+| `npm run dev`                | Start tsup in watch mode                               |
+| `npm run dev:playground`     | Run Vite playground locally at port 4200               |
+| `npm run build:playground`   | Build playground for GitHub Pages (`dist-playground/`) |
+| `npm run preview:playground` | Preview the playground production build locally        |
+| `npm test`                   | Placeholder (no tests yet)                             |
 
 ## 🧑‍💻 Maintainers
 

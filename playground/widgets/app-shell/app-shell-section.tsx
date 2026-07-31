@@ -18,6 +18,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Section } from "../../shared/section";
 import { CodeSnippet, UsageDocs } from "../../shared/usage-docs";
+import { withBase } from "../../shared/base-path";
 
 // Data dummy demo app shell (versi mini — demo lengkap ada di /demo/products)
 const APPSHELL_ENTITIES: SwitcherEntity[] = [
@@ -113,7 +114,7 @@ export const AppShellSection = () => {
           NavigationProvider merekam riwayat navigasi (persist di sessionStorage, tahan refresh). Buka demo untuk mencoba: filter list via
           query params → buka detail → back (filter tetap), refresh di detail lalu back, dan tombol back/forward ala browser.
         </AlertDescription>
-        <Button size="sm" className="mt-3" onClick={() => push("/demo/products")}>
+        <Button size="sm" className="mt-3" onClick={() => push(withBase("/demo/products"))}>
           Buka Demo List + Detail
         </Button>
       </Alert>

@@ -29,7 +29,7 @@
     "generate:theme": "node scripts/generate-theme-palette.cjs",
     "dev": "tsup src/index.ts --watch --out-dir outputs/dist",
     "dev:playground": "vite --port 4200",
-    "build:playground": "vite build --base=/react-ui-kit/",
+    "build:playground": "vite build --base=/react-ui-kit/ && cp dist-playground/index.html dist-playground/404.html",
     "preview:playground": "vite preview --port 4200",
     "test": "echo \"No tests\""
   },
