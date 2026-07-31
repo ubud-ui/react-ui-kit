@@ -1,6 +1,6 @@
 # Table & Pagination
 
-Tabel komposisi ala shadcn dan pagination berbasis link.
+shadcn-style composable tables and link-based pagination.
 
 ## Import
 
@@ -24,14 +24,14 @@ import {
 
 ## Table
 
-Bungkus dengan container ber-border agar sudut membulat rapi:
+Wrap it in a bordered container so the corners round off neatly:
 
 ```tsx
 <div className="overflow-hidden rounded-xl border">
   <Table>
     <TableHeader>
       <TableRow>
-        <TableHead>Nama</TableHead>
+        <TableHead>Name</TableHead>
         <TableHead>Status</TableHead>
       </TableRow>
     </TableHeader>
@@ -49,7 +49,7 @@ Bungkus dengan container ber-border agar sudut membulat rapi:
 
 ## Pagination
 
-`href` untuk navigasi berbasis link (query params); atau ganti dengan `onClick` untuk pagination berbasis state:
+`href` for link-based navigation (query params); or swap it for `onClick` for state-based pagination:
 
 ```tsx
 <Pagination>
@@ -75,8 +75,8 @@ Bungkus dengan container ber-border agar sudut membulat rapi:
 </Pagination>
 ```
 
-## Catatan
+## Notes
 
-- `isActive` menandai halaman aktif pada `PaginationLink`.
-- Untuk tabel data dengan status per baris, kombinasikan dengan [Badge](./badge-alert.md) di dalam `TableCell`.
-- Untuk board berbasis state/tahap dengan multi-select, lihat [Workflow Board](./workflow-board.md) yang punya list view + pagination bawaan.
+- `isActive` marks the current page on `PaginationLink`.
+- For data tables with a per-row status, combine them with a [Badge](./badge-alert.md) inside `TableCell`.
+- For state/stage-based boards with multi-select, see [Workflow Board](./workflow-board.md), which ships with a built-in list view + pagination.

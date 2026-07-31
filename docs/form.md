@@ -1,8 +1,8 @@
-# Form Standar (React Hook Form + Zod)
+# Form Standard (React Hook Form + Zod)
 
-Standar pembuatan form di semua aplikasi yang memakai ui-kit ini. Tujuannya: setiap form punya struktur, validasi, dan perilaku yang sama — mudah dibaca, mudah di-review, dan konsisten secara visual.
+The standard for building forms in every application that uses this ui-kit. The goal: every form shares the same structure, validation, and behavior — easy to read, easy to review, and visually consistent.
 
-Lihat contoh hidup di playground bagian **Form Standar** (form lengkap di dalam `FloatingSheet`).
+See a live example in the playground's **Form Standard** section (a complete form inside a `FloatingSheet`).
 
 ## Import
 
@@ -10,24 +10,24 @@ Lihat contoh hidup di playground bagian **Form Standar** (form lengkap di dalam 
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, FormSection } from "@ubud-ui/react-ui-kit";
 ```
 
-Dependensi di sisi aplikasi (bukan bawaan ui-kit):
+Dependencies on the application side (not bundled with the ui-kit):
 
 ```bash
 npm install zod @hookform/resolvers
 ```
 
-> `react-hook-form` sudah menjadi dependency ui-kit — tidak perlu di-install terpisah.
+> `react-hook-form` is already a ui-kit dependency — no need to install it separately.
 
-## Aturan Standar Form
+## Form Standard Rules
 
-1. **Schema zod = satu-satunya sumber validasi.** Semua aturan (wajib, min/max, format) ditulis di schema, bukan tersebar di komponen. Pesan error dalam bahasa Indonesia.
-2. **DTO diturunkan dari schema** dengan `z.infer<typeof schema>` — jangan menulis type/interface form manual.
-3. **`defaultValues` wajib lengkap** untuk semua field supaya form controlled sejak render pertama (hindari warning "uncontrolled to controlled").
-4. **Anatomi field selalu sama:** `FormField → FormItem → FormLabel → FormControl → (FormDescription) → FormMessage`.
-5. **Field wajib ditandai lewat `FormLabel required`** (tanda `*` merah otomatis) — jangan menulis asterisk manual di teks label.
-6. **Kelompokkan field per topik dengan `FormSection`** begitu form punya lebih dari ±4 field.
-7. **Saat submit berjalan:** semua tombol `disabled={isPending}` dan label tombol berubah (mis. `"Sedang menyimpan..."`); sukses → `toast.success` + tutup sheet + `form.reset()`.
-8. **Tombol submit selalu `type="submit"` di dalam `<form>`**; tombol sekunder (Batal/Kembali) selalu `type="button"` supaya tidak ikut men-submit.
+1. **The zod schema is the single source of validation.** Every rule (required, min/max, format) lives in the schema, not scattered across components. Error messages are written in the app's user-facing language.
+2. **The DTO is derived from the schema** with `z.infer<typeof schema>` — never hand-write a form type/interface.
+3. **`defaultValues` must be complete** for every field so the form is controlled from the very first render (avoiding the "uncontrolled to controlled" warning).
+4. **Field anatomy is always the same:** `FormField → FormItem → FormLabel → FormControl → (FormDescription) → FormMessage`.
+5. **Required fields are marked via `FormLabel required`** (an automatic red `*`) — never write the asterisk manually in the label text.
+6. **Group fields by topic with `FormSection`** as soon as a form has more than ~4 fields.
+7. **While a submit is in flight:** every button gets `disabled={isPending}` and the button label changes (e.g. `"Saving..."`); on success → `toast.success` + close the sheet + `form.reset()`.
+8. **The submit button is always `type="submit"` inside `<form>`**; secondary buttons (Cancel/Back) are always `type="button"` so they never submit.
 
 ```tsx
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,8 +35,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const productFormSchema = z.object({
-  name: z.string().min(3, "Nama produk minimal 3 karakter"),
-  category: z.string().min(1, "Kategori wajib dipilih"),
+  name: z.string().min(3, "Product name must be at least 3 characters"),
+  category: z.string().min(1, "Category is required"),
   description: z.string().optional(),
 });
 
@@ -48,7 +48,7 @@ const form = useForm<ProductFormDto>({
 });
 ```
 
-## Anatomi Field
+## Field Anatomy
 
 ```tsx
 <FormField
@@ -56,68 +56,68 @@ const form = useForm<ProductFormDto>({
   name="name"
   render={({ field }) => (
     <FormItem>
-      <FormLabel required>Nama Produk</FormLabel>
+      <FormLabel required>Product Name</FormLabel>
       <FormControl>
-        <Input placeholder="cth. Kopi Gayo" {...field} />
+        <Input placeholder="e.g. Gayo Coffee" {...field} />
       </FormControl>
-      <FormDescription>Opsional — teks bantuan di bawah input.</FormDescription>
-      <FormMessage /> {/* pesan error dari zod, muncul otomatis */}
+      <FormDescription>Optional — helper text below the input.</FormDescription>
+      <FormMessage /> {/* zod error message, shown automatically */}
     </FormItem>
   )}
 />
 ```
 
-- `FormItem` memberi jarak vertikal standar label → input → error (`grid gap-2`).
-- `FormLabel` otomatis merah saat field error; prop `required` menambah tanda `*`.
-- `FormControl` menyambungkan `id`, `aria-describedby`, dan `aria-invalid` ke input.
-- Komponen non-input-native (Select, Switch, Checkbox, DatePicker) dihubungkan manual: `value={field.value}` + `onValueChange={field.onChange}` (atau `checked`/`onCheckedChange`).
+- `FormItem` provides the standard vertical spacing label → input → error (`grid gap-2`).
+- `FormLabel` automatically turns red when the field has an error; the `required` prop adds the `*` marker.
+- `FormControl` wires `id`, `aria-describedby`, and `aria-invalid` to the input.
+- Non-native-input components (Select, Switch, Checkbox, DatePicker) are wired manually: `value={field.value}` + `onValueChange={field.onChange}` (or `checked`/`onCheckedChange`).
 
-## FormSection — pengelompokan field
+## FormSection — grouping fields
 
 ```tsx
 import { FormSection } from "@ubud-ui/react-ui-kit";
 import { CubeIcon } from "@heroicons/react/24/outline";
 
-<FormSection icon={<CubeIcon className="size-5" />} title="Informasi Produk" description="Identitas produk di katalog">
+<FormSection icon={<CubeIcon className="size-5" />} title="Product Information" description="Product identity in the catalog">
   {/* ...FormField... */}
 </FormSection>;
 ```
 
-| Prop               | Tipe        | Default | Keterangan                                                               |
-| ------------------ | ----------- | ------- | ------------------------------------------------------------------------ |
-| `title`            | `string`    | —       | Judul section (wajib)                                                    |
-| `icon`             | `ReactNode` | —       | Icon dalam kotak primary lembut; saat ada, field di-indent sejajar judul |
-| `description`      | `string`    | —       | Deskripsi singkat di bawah judul                                         |
-| `className`        | `string`    | —       | Override wrapper section                                                 |
-| `contentClassName` | `string`    | —       | Override area field (default `space-y-5` + `sm:pl-12` saat ada icon)     |
+| Prop               | Type        | Default | Description                                                                               |
+| ------------------ | ----------- | ------- | ----------------------------------------------------------------------------------------- |
+| `title`            | `string`    | —       | Section title (required)                                                                  |
+| `icon`             | `ReactNode` | —       | Icon inside a soft primary box; when present, fields are indented to align with the title |
+| `description`      | `string`    | —       | Short description below the title                                                         |
+| `className`        | `string`    | —       | Override the section wrapper                                                              |
+| `contentClassName` | `string`    | —       | Override the field area (defaults to `space-y-5` + `sm:pl-12` when an icon is present)    |
 
-Antar `FormSection` beri jarak `space-y-8` pada container form.
+Use `space-y-8` on the form container to space `FormSection`s apart.
 
-## Form di dalam Sheet
+## Forms inside a Sheet
 
-Standar penempatan tombol: **`<form>` membungkus `SheetBody` + `SheetFooter`**, sehingga tombol submit tetap berada di dalam form secara native — Enter-to-submit jalan, tidak butuh atribut `form="form-id"`, body tetap scroll, dan header/footer diam dengan border bawaan.
+The standard button placement: **`<form>` wraps `SheetBody` + `SheetFooter`**, so the submit button stays natively inside the form — Enter-to-submit works, no `form="form-id"` attribute is needed, the body still scrolls, and the header/footer stay put with their built-in borders.
 
 ```tsx
 <FloatingSheet open={open} onOpenChange={handleOpenChange} confirmClose contentClassName="sm:max-w-xl">
   {(requestClose) => (
     <>
       <SheetHeader className="text-left">
-        <SheetTitle>Tambah Produk</SheetTitle>
-        <SheetDescription>Lengkapi form berikut</SheetDescription>
+        <SheetTitle>Add Product</SheetTitle>
+        <SheetDescription>Fill in the form below</SheetDescription>
       </SheetHeader>
 
       <Form {...form}>
-        {/* flex min-h-0 flex-1 flex-col menggantikan peran flex SheetContent —
-            tanpa gap supaya konten scroll terpotong pas di border header/footer */}
+        {/* flex min-h-0 flex-1 flex-col takes over the flex role of SheetContent —
+            no gap, so scrolling content is cut exactly at the header/footer border */}
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
           <SheetBody className="space-y-8">{/* ...FormSection... */}</SheetBody>
 
           <SheetFooter>
             <Button type="button" variant="outline" onClick={requestClose} disabled={isPending}>
-              Batal
+              Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Sedang menyimpan..." : "Simpan"}
+              {isPending ? "Saving..." : "Save"}
             </Button>
           </SheetFooter>
         </form>
@@ -127,19 +127,19 @@ Standar penempatan tombol: **`<form>` membungkus `SheetBody` + `SheetFooter`**, 
 </FloatingSheet>
 ```
 
-Catatan:
+Notes:
 
-- `SheetFooter` sudah punya border atas full-width bawaan (pasangan `SheetHeader` yang ber-border bawah) — tidak perlu styling sticky/border manual.
-- Kalau tombol submit **terpaksa** berada di luar elemen `<form>` (mis. footer dirender komponen lain), pakai atribut HTML `form`: beri `<form id="product-form">` lalu `<Button type="submit" form="product-form">`. Ini fallback, bukan standar utama.
-- Reset form saat sheet ditutup: panggil `form.reset(DEFAULT_VALUES)` di `onOpenChange(false)`.
-- Untuk form yang mengubah data, gabungkan dengan `confirmClose` pada `FloatingSheet` supaya user tidak kehilangan isian karena tidak sengaja menutup — lihat [docs/sheet-drawer.md](./sheet-drawer.md).
+- `SheetFooter` already has a built-in full-width top border (the counterpart of `SheetHeader`'s bottom border) — no manual sticky/border styling needed.
+- If the submit button **has to** live outside the `<form>` element (e.g. the footer is rendered by another component), use the HTML `form` attribute: set `<form id="product-form">` then `<Button type="submit" form="product-form">`. This is a fallback, not the primary standard.
+- Reset the form when the sheet closes: call `form.reset(DEFAULT_VALUES)` in `onOpenChange(false)`.
+- For forms that mutate data, combine them with `confirmClose` on `FloatingSheet` so users don't lose their input by closing accidentally — see [docs/sheet-drawer.md](./sheet-drawer.md).
 
-## Form multi-step
+## Multi-step forms
 
-Untuk wizard multi-step di satu sheet: satu schema + satu komponen form per step, state DTO per step disimpan di parent, dan tombol "Kembali" bertipe `type="button"`. Validasi ulang semua step (`schema.safeParse`) sebelum submit final, lalu lompat ke step pertama yang gagal.
+For a multi-step wizard in a single sheet: one schema + one form component per step, the per-step DTO state kept in the parent, and a `type="button"` "Back" button. Re-validate every step (`schema.safeParse`) before the final submit, then jump to the first step that fails.
 
-## Kapan pakai yang mana
+## Which one to use when
 
-- **Form ≤ 3 field sederhana** (mis. rename, ubah status) → cukup `FormField` tanpa `FormSection`, bisa di `Dialog`.
-- **Form entitas lengkap** (create/edit dengan banyak field) → `FloatingSheet` + `FormSection` per topik + `confirmClose`.
-- **Field upload file** → gunakan [StorageFileUploader](./storage.md) / [ChunkStorageFileUploader](./chunk-storage.md), simpan `uploadedFiles[].id` ke field form lewat `form.setValue`.
+- **Simple forms with ≤ 3 fields** (e.g. rename, change status) → `FormField` alone without `FormSection`, can live in a `Dialog`.
+- **Full entity forms** (create/edit with many fields) → `FloatingSheet` + one `FormSection` per topic + `confirmClose`.
+- **File upload fields** → use [StorageFileUploader](./storage.md) / [ChunkStorageFileUploader](./chunk-storage.md), and store `uploadedFiles[].id` into the form field via `form.setValue`.

@@ -1,6 +1,6 @@
 # Progress, Skeleton & Spinner
 
-Komponen feedback loading: progress bar, placeholder skeleton, dan spinner.
+Loading feedback components: progress bar, skeleton placeholders, and spinner.
 
 ## Import
 
@@ -10,7 +10,7 @@ import { Progress, Skeleton, SkeletonLoader, Spinner } from "@ubud-ui/react-ui-k
 
 ## Progress
 
-Progress bar 0–100:
+A 0–100 progress bar:
 
 ```tsx
 <Progress value={66} />
@@ -18,7 +18,7 @@ Progress bar 0–100:
 
 ## Skeleton
 
-Placeholder bebas bentuk — atur ukuran via `className`:
+A free-form placeholder — control its size with `className`:
 
 ```tsx
 <Skeleton className="h-10 w-10 rounded-full" />
@@ -27,7 +27,7 @@ Placeholder bebas bentuk — atur ukuran via `className`:
 
 ## SkeletonLoader
 
-Preset skeleton siap pakai — `variant`: `profile` | `text` | `table` | `form` | `card`; `count` = jumlah baris/kartu:
+Ready-made skeleton presets — `variant`: `profile` | `text` | `table` | `form` | `card`; `count` = number of rows/cards:
 
 ```tsx
 {
@@ -37,20 +37,20 @@ Preset skeleton siap pakai — `variant`: `profile` | `text` | `table` | `form` 
 
 ## Spinner
 
-`fullPage` default **true** (overlay satu layar penuh); set `false` untuk inline. `size`: `sm` | `default` | `lg` | `xl`:
+`fullPage` defaults to **true** (full-screen overlay); set it to `false` for inline usage. `size`: `sm` | `default` | `lg` | `xl`:
 
 ```tsx
-// Overlay penuh saat halaman loading
+// Full overlay while the page is loading
 {
-  isLoading && <Spinner label="Memuat data..." />;
+  isLoading && <Spinner label="Loading data..." />;
 }
 
-// Inline di dalam tombol/baris
+// Inline inside a button/row
 <Spinner fullPage={false} size="sm" />;
 ```
 
-## Kapan pakai yang mana
+## Which one to use when
 
-- **Skeleton/SkeletonLoader**: initial load konten yang bentuknya sudah diketahui (tabel, kartu, form).
-- **Spinner**: aksi singkat / transisi halaman yang bentuk kontennya belum pasti.
-- **Progress**: proses dengan persentase terukur (upload, wizard multi-step).
+- **Skeleton/SkeletonLoader**: initial load of content whose shape is already known (table, card, form).
+- **Spinner**: short actions / page transitions where the content shape is not yet certain.
+- **Progress**: processes with a measurable percentage (upload, multi-step wizard).

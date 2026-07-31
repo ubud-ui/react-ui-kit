@@ -1,6 +1,6 @@
 # Sheet, FloatingSheet & Drawer
 
-Panel yang muncul dari sisi layar: `Sheet` (4 sisi + varian rounded), `FloatingSheet` (melayang dengan konfirmasi tutup), dan `Drawer` (panel bawah bergaya mobile, berbasis vaul).
+Panels that appear from a screen edge: `Sheet` (4 sides + rounded variants), `FloatingSheet` (floating, with close confirmation), and `Drawer` (mobile-style bottom panel, based on vaul).
 
 ## Import
 
@@ -25,26 +25,26 @@ import {
 
 ## Sheet
 
-`side`: `top` | `bottom` | `right` | `left` + varian rounded: `topRounded` | `bottomRounded` | `rightRounded` | `leftRounded`
+`side`: `top` | `bottom` | `right` | `left` + rounded variants: `topRounded` | `bottomRounded` | `rightRounded` | `leftRounded`
 
 ```tsx
 const [open, setOpen] = useState(false);
 
 <Sheet open={open} onOpenChange={setOpen}>
   <SheetContent side="right" className="sm:!max-w-xl overflow-y-auto">
-    {/* SheetHeader punya border bawah full-width bawaan.
-       Konten polos (tanpa SheetBody) perlu margin sendiri, mis. mt-5 */}
+    {/* SheetHeader comes with a full-width bottom border.
+       Plain content (without SheetBody) needs its own margin, e.g. mt-5 */}
     <SheetHeader>
-      <SheetTitle>Judul Sheet</SheetTitle>
+      <SheetTitle>Sheet Title</SheetTitle>
     </SheetHeader>
-    <div>Konten sheet di sini.</div>
+    <div>Sheet content goes here.</div>
   </SheetContent>
 </Sheet>;
 ```
 
 ## FloatingSheet
 
-Sheet melayang dengan `confirmClose`: menutup lewat overlay/Esc/tombol X memunculkan dialog konfirmasi dulu — cocok untuk form panjang agar isian tidak hilang tak sengaja. `children` berupa **render-prop**: `requestClose` = minta tutup lewat jalur konfirmasi:
+A floating sheet with `confirmClose`: closing via the overlay/Esc/X button shows a confirmation dialog first — ideal for long forms so input isn't lost accidentally. `children` is a **render prop**: `requestClose` = request closing through the confirmation path:
 
 ```tsx
 const [open, setOpen] = useState(false);
@@ -53,51 +53,51 @@ const [open, setOpen] = useState(false);
   {(requestClose) => (
     <>
       <SheetHeader>
-        <SheetTitle>Form Contoh</SheetTitle>
+        <SheetTitle>Example Form</SheetTitle>
       </SheetHeader>
-      <SheetBody>{/* konten panjang → scroll di body (py-5 bawaan, scroll mepet border) */}</SheetBody>
-      {/* SheetFooter punya border atas full-width bawaan (pasangan SheetHeader) */}
+      <SheetBody>{/* long content → scrolls in the body (py-5 by default, scroll flush to the border) */}</SheetBody>
+      {/* SheetFooter comes with a full-width top border (the counterpart of SheetHeader) */}
       <SheetFooter>
         <Button variant="outline" onClick={requestClose}>
-          Batal
+          Cancel
         </Button>
-        <Button onClick={() => setOpen(false)}>Simpan</Button>
+        <Button onClick={() => setOpen(false)}>Save</Button>
       </SheetFooter>
     </>
   )}
 </FloatingSheet>;
 ```
 
-> Setelah submit sukses, tutup langsung dengan `setOpen(false)` (lewati konfirmasi). Tombol "Batal" pakai `requestClose` agar tetap terkonfirmasi.
+> After a successful submit, close directly with `setOpen(false)` (skipping the confirmation). The "Cancel" button uses `requestClose` so it still asks for confirmation.
 
-> Untuk **form** di dalam sheet (react-hook-form + zod, penempatan tombol submit di `SheetFooter`), ikuti standar di [docs/form.md](./form.md).
+> For **forms** inside a sheet (react-hook-form + zod, submit button placed in `SheetFooter`), follow the standard in [docs/form.md](./form.md).
 
 ## Drawer
 
-Panel bawah bergaya mobile (vaul), bisa di-drag untuk menutup:
+A mobile-style bottom panel (vaul) that can be dragged to close:
 
 ```tsx
 <Drawer>
   <DrawerTrigger asChild>
-    <Button variant="secondary">Buka Drawer</Button>
+    <Button variant="secondary">Open Drawer</Button>
   </DrawerTrigger>
   <DrawerContent>
     <DrawerHeader>
-      <DrawerTitle>Judul Drawer</DrawerTitle>
+      <DrawerTitle>Drawer Title</DrawerTitle>
     </DrawerHeader>
-    <div className="px-4">Konten drawer dari bawah layar.</div>
+    <div className="px-4">Drawer content from the bottom of the screen.</div>
     <DrawerFooter>
       <DrawerClose asChild>
-        <Button variant="outline">Tutup</Button>
+        <Button variant="outline">Close</Button>
       </DrawerClose>
     </DrawerFooter>
   </DrawerContent>
 </Drawer>
 ```
 
-## Kapan pakai yang mana
+## Which one to use when
 
-- **Sheet**: panel samping standar (detail, form pendek).
-- **FloatingSheet**: form panjang yang butuh proteksi konfirmasi sebelum tutup.
-- **Drawer**: aksi cepat di layout mobile-first.
-- Modal di tengah layar → lihat [Dialog](./dialog.md).
+- **Sheet**: standard side panel (details, short forms).
+- **FloatingSheet**: long forms that need confirmation protection before closing.
+- **Drawer**: quick actions in a mobile-first layout.
+- Center-screen modals → see [Dialog](./dialog.md).

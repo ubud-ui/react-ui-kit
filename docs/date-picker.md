@@ -1,6 +1,6 @@
 # Date Picker
 
-`DatePicker` (tanggal tunggal) dan `DateRangePicker` (rentang tanggal) dengan locale Indonesia. Mode popover kalender atau input native browser.
+`DatePicker` (single date) and `DateRangePicker` (date range) with Indonesian locale. Either a calendar popover or a native browser input.
 
 ## Import
 
@@ -18,7 +18,7 @@ const [date, setDate] = useState<Date | undefined>();
 
 ## DateRangePicker
 
-`value` bertipe `{ from?: Date; to?: Date }`:
+`value` is typed as `{ from?: Date; to?: Date }`:
 
 ```tsx
 const [range, setRange] = useState<{ from?: Date; to?: Date }>();
@@ -26,9 +26,9 @@ const [range, setRange] = useState<{ from?: Date; to?: Date }>();
 <DateRangePicker value={range} onSelect={setRange} onReset={() => setRange(undefined)} />;
 ```
 
-### Varian native + jam
+### Native variant + time
 
-`type="native"` memakai input tanggal bawaan browser; `withTimestamp` menambahkan jam:
+`type="native"` uses the browser's built-in date input; `withTimestamp` adds a time component:
 
 ```tsx
 <DateRangePicker
@@ -36,15 +36,15 @@ const [range, setRange] = useState<{ from?: Date; to?: Date }>();
   withTimestamp
   value={range}
   onSelect={(value) => {
-    if (!value.from || !value.to) return; // tunggu keduanya terisi
+    if (!value.from || !value.to) return; // wait until both are filled
     setRange(value);
   }}
   onReset={() => setRange(undefined)}
 />
 ```
 
-## Catatan
+## Notes
 
-- Guard `!value.from || !value.to` penting pada varian native supaya state tidak tersimpan setengah (rentang belum lengkap).
-- `wrapperClassNames` tersedia untuk mengatur lebar wrapper (mis. `"!max-w-none"`).
-- DateRangePicker sering dipakai di dalam panel filter DropdownMenu — lihat [Dropdown & Popover](./dropdown-popover.md).
+- The `!value.from || !value.to` guard matters on the native variant so state is never stored half-filled (incomplete range).
+- `wrapperClassNames` is available to control the wrapper width (e.g. `"!max-w-none"`).
+- DateRangePicker is often used inside a DropdownMenu filter panel — see [Dropdown & Popover](./dropdown-popover.md).

@@ -1,12 +1,12 @@
-# Storage (Upload File)
+# Storage (File Upload)
 
-Upload file terintegrasi storage service: `StorageProvider` (konfigurasi global), `StorageFileUploader` (dropzone/trigger custom), dan `useStorageFiles` (fetch metadata file lama).
+File upload integrated with a storage service: `StorageProvider` (global config), `StorageFileUploader` (dropzone/custom trigger), and `useStorageFiles` (fetch metadata for existing files).
 
-> Untuk file besar, pakai [Chunk Storage](./chunk-storage.md) — upload per chunk dengan progress bar, lebih tahan koneksi tidak stabil.
+> For large files, use [Chunk Storage](./chunk-storage.md) — chunked upload with a progress bar, far more resilient on unstable connections.
 
 ## Setup — StorageProvider
 
-Pasang **sekali** di root aplikasi:
+Mount it **once** at the application root:
 
 ```tsx
 import { StorageProvider } from "@ubud-ui/react-ui-kit";
@@ -14,8 +14,8 @@ import { StorageProvider } from "@ubud-ui/react-ui-kit";
 const App = () => (
   <StorageProvider
     config={{
-      endpoint: import.meta.env.VITE_STORAGE_ENDPOINT, // base URL storage service
-      accessTokenKey: "access_token", // NAMA key di localStorage tempat token disimpan (opsional)
+      endpoint: import.meta.env.VITE_STORAGE_ENDPOINT, // storage service base URL
+      accessTokenKey: "access_token", // NAME of the localStorage key holding the token (optional)
     }}
   >
     <MyRoutes />
@@ -23,7 +23,7 @@ const App = () => (
 );
 ```
 
-> `accessTokenKey` adalah **nama key localStorage**, bukan nilai tokennya. Service membaca token dari `localStorage.getItem(accessTokenKey)` saat upload/fetch.
+> `accessTokenKey` is the **localStorage key name**, not the token value itself. The service reads the token from `localStorage.getItem(accessTokenKey)` on upload/fetch.
 
 ## StorageFileUploader
 
@@ -31,26 +31,26 @@ const App = () => (
 import { Button, StorageFileUploader, useStorageFiles, type StorageFile } from "@ubud-ui/react-ui-kit";
 
 const handleChange = (response: { uploadedFiles: StorageFile[]; files?: File[] }) => {
-  // simpan response.uploadedFiles.map((f) => f.id) ke form kamu
+  // store response.uploadedFiles.map((f) => f.id) into your form
 };
 
-// Dropzone default
+// Default dropzone
 <StorageFileUploader
-  bucket="documents"                     // nama bucket tujuan upload
+  bucket="documents"                     // target bucket name
   maxFiles={3}
-  maxSize={500000}                       // dalam bytes
+  maxSize={500000}                       // in bytes
   onChange={handleChange}
 />
 
-// asChild → trigger upload pakai elemen sendiri (mis. Button)
+// asChild → use your own element as the upload trigger (e.g. Button)
 <StorageFileUploader bucket="documents" maxFiles={1} maxSize={500000} onChange={handleChange} asChild>
   <Button>Upload File</Button>
 </StorageFileUploader>
 ```
 
-## useStorageFiles — menampilkan file yang sudah tersimpan
+## useStorageFiles — displaying already-stored files
 
-Untuk form edit yang sudah punya file ID tersimpan, fetch metadatanya lalu suplai sebagai `initialFiles`:
+For edit forms that already hold stored file IDs, fetch their metadata and pass it as `initialFiles`:
 
 ```tsx
 const storageFiles = useStorageFiles(fileIds); // { files, loading, refetch }
@@ -65,7 +65,7 @@ const storageFiles = useStorageFiles(fileIds); // { files, loading, refetch }
 />;
 ```
 
-## Catatan
+## Notes
 
-- Konfigurasi di-cache saat provider dibuat — bila endpoint/token bisa berubah saat runtime (jarang), remount provider dengan `key`.
-- Demo interaktif (endpoint & token bisa diisi manual): playground → section **Storage**.
+- The configuration is cached when the provider is created — if the endpoint/token can change at runtime (rare), remount the provider using `key`.
+- Interactive demo (endpoint & token can be entered manually): playground → **Storage** section.

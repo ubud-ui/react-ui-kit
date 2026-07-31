@@ -1,6 +1,6 @@
 # Input & Textarea
 
-Field teks dasar: `Input`, `Label`, `Textarea`, plus input khusus `PasswordInput`, `CurrencyInput`, dan `InputOTP`.
+Basic text fields: `Input`, `Label`, `Textarea`, plus the specialized `PasswordInput`, `CurrencyInput`, and `InputOTP`.
 
 ## Import
 
@@ -20,39 +20,39 @@ import {
 
 ## Input, Label & Textarea
 
-Selalu pasangkan `Label` dengan `htmlFor` + `id`:
+Always pair `Label` with `htmlFor` + `id`:
 
 ```tsx
 <div className="flex flex-col gap-2">
-  <Label htmlFor="name">Nama Lengkap</Label>
-  <Input id="name" placeholder="Masukkan nama" value={name} onChange={(e) => setName(e.target.value)} />
+  <Label htmlFor="name">Full Name</Label>
+  <Input id="name" placeholder="Enter your name" value={name} onChange={(e) => setName(e.target.value)} />
 </div>
 
-<Textarea placeholder="Tulis deskripsi..." rows={4} />
+<Textarea placeholder="Write a description..." rows={4} />
 
-// Disabled berlaku untuk semuanya
-<Input placeholder="Tidak bisa diisi" disabled />
+// Disabled works for all of them
+<Input placeholder="Cannot be filled" disabled />
 ```
 
 ## PasswordInput
 
-Input password dengan tombol toggle show/hide bawaan (icon mata di sisi kanan):
+A password input with a built-in show/hide toggle (eye icon on the right):
 
 ```tsx
 <div className="flex flex-col gap-2">
   <Label htmlFor="password">Password</Label>
-  <PasswordInput id="password" placeholder="Masukkan password" value={password} onChange={(e) => setPassword(e.target.value)} />
+  <PasswordInput id="password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} />
 </div>
 ```
 
-- `forwardRef` ke `<input>` — langsung kompatibel dengan react-hook-form (`{...field}` di dalam `FormControl`, lihat [Form Standar](./form.md)).
-- Menerima semua props `<input>` kecuali `type` (dikelola internal: `password` ⟷ `text`).
-- `containerClassName` untuk styling wrapper luar; `className` tetap diteruskan ke input-nya.
-- `disabled` ikut menonaktifkan tombol toggle.
+- `forwardRef` to `<input>` — directly compatible with react-hook-form (`{...field}` inside `FormControl`, see [Form Standard](./form.md)).
+- Accepts every `<input>` prop except `type` (managed internally: `password` ⟷ `text`).
+- `containerClassName` styles the outer wrapper; `className` is still forwarded to the input itself.
+- `disabled` also disables the toggle button.
 
 ## CurrencyInput
 
-Format otomatis pemisah ribuan (locale Indonesia). `value` tetap string mentah (mis. `"1000000,25"`), `scale` = jumlah digit desimal (dipisah koma):
+Automatic thousands-separator formatting (Indonesian locale). `value` stays a raw string (e.g. `"1000000,25"`), `scale` = number of decimal digits (separated by a comma):
 
 ```tsx
 const [amount, setAmount] = useState("1000000,25");
@@ -60,7 +60,7 @@ const [amount, setAmount] = useState("1000000,25");
 <CurrencyInput value={amount} scale={2} onChange={(e) => setAmount(e.target.value)} />;
 ```
 
-> Simpan `value` sebagai **string** — konversi ke number hanya saat submit ke server.
+> Keep `value` as a **string** — convert it to a number only when submitting to the server.
 
 ## InputOTP
 
@@ -80,4 +80,4 @@ const [amount, setAmount] = useState("1000000,25");
 </InputOTP>
 ```
 
-Jumlah `InputOTPSlot` (dan `index`-nya) harus konsisten dengan `maxLength`.
+The number of `InputOTPSlot`s (and their `index`) must match `maxLength`.

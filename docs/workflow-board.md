@@ -1,6 +1,6 @@
 # Workflow Board (Kanban / Grid / List)
 
-Sistem board multi-view untuk proses berbasis tahapan (mis. seleksi kandidat): satu `WorkflowBoardProvider` + tiga view (`WorkflowKanbanView`, `WorkflowGridView`, `WorkflowListView`), multi-select lintas view, drag & drop, rule transisi, dan bulk bar. Komponen **tidak pernah fetch data sendiri** — semua interaksi (pindah state, paging, load-more) hanya me-raise event ke aplikasi.
+A multi-view board system for stage-based processes (e.g. candidate selection): one `WorkflowBoardProvider` + three views (`WorkflowKanbanView`, `WorkflowGridView`, `WorkflowListView`), cross-view multi-select, drag & drop, transition rules, and a bulk bar. The components **never fetch data themselves** — every interaction (state change, paging, load-more) only raises an event to the application.
 
 ## Import
 
@@ -20,93 +20,93 @@ import {
 } from "@ubud-ui/react-ui-kit";
 ```
 
-## 1. Konsep & struktur dasar
+## 1. Concept & basic structure
 
-`WorkflowBoardProvider` menerima satu dataset `items`, daftar `states` (kolom/tahap beserta rule-nya), dan accessor data. Provider menggrup item per state via `getItemState`, menyimpan multi-select, dan menegakkan rule transisi untuk semua view di dalamnya.
+`WorkflowBoardProvider` takes a single `items` dataset, a list of `states` (columns/stages with their rules), and data accessors. The provider groups items per state via `getItemState`, holds the multi-select, and enforces the transition rules for every view inside it.
 
 ```tsx
 const STATES: WorkflowState[] = [
-  { id: "applied",   label: "Dilamar",   allowedTargets: ["interview", "rejected"] },
-  { id: "interview", label: "Wawancara" },              // tanpa allowedTargets → boleh ke semua
-  { id: "accepted",  label: "Diterima",  locked: true }, // final: tidak bisa dipindah lagi
-  { id: "rejected",  label: "Ditolak",   allowedTargets: ["applied", "interview"],
-    collapsible: true, defaultCollapsed: true },         // kolom kanban bisa dilipat
+  { id: "applied",   label: "Applied",   allowedTargets: ["interview", "rejected"] },
+  { id: "interview", label: "Interview" },               // without allowedTargets → may move anywhere
+  { id: "accepted",  label: "Accepted",  locked: true }, // final: can no longer be moved
+  { id: "rejected",  label: "Rejected",  allowedTargets: ["applied", "interview"],
+    collapsible: true, defaultCollapsed: true },         // the kanban column can be collapsed
 ];
 
 <WorkflowBoardProvider<Candidate>
-  items={candidates}                       // SATU source data untuk semua view
+  items={candidates}                       // ONE data source for every view
   states={STATES}
   getItemId={(c) => c.id}
-  getItemState={(c) => c.stage}            // menentukan item masuk kolom mana
-  getItemLabel={(c) => c.name}             // label di indikator drag
+  getItemState={(c) => c.stage}            // determines which column an item belongs to
+  getItemLabel={(c) => c.name}             // label shown in the drag indicator
   onItemClick={(c) => openDetail(c)}
   onMoveItems={(moved, target) => {
-    // Dipanggil dari drag & drop, Select per-item, maupun bulk bar.
-    // `moved` SUDAH terfilter rule — tinggal panggil mutasi backend.
+    // Called from drag & drop, the per-item Select, and the bulk bar alike.
+    // `moved` is ALREADY filtered by the rules — just call your backend mutation.
     mutate({ ids: moved.map((c) => c.id), stage: target.id });
   }}
 >
   <WorkflowViewSwitcher />                 {/* toggle kanban / grid / list */}
   <WorkflowKanbanView renderItem={(c, { selected }) => <MyCard ... />} />
-  <WorkflowBulkBar />                      {/* floating bar multi-select */}
+  <WorkflowBulkBar />                      {/* floating multi-select bar */}
 </WorkflowBoardProvider>
 ```
 
-## 2. Rule workflow
+## 2. Workflow rules
 
-Rule dideklarasikan per state dan ditegakkan di satu tempat di provider, sehingga semua affordance UI konsisten otomatis: kolom kanban yang bukan target valid menolak drop, opsi Select per-item di-disable, opsi bulk bar di-disable bila tidak ada item terpilih yang lolos, dan indikator drag menampilkan "tidak diizinkan workflow".
+Rules are declared per state and enforced in a single place in the provider, so every UI affordance stays consistent automatically: kanban columns that aren't valid targets reject the drop, per-item Select options are disabled, bulk bar options are disabled when no selected item passes the rule, and the drag indicator shows "not allowed by workflow".
 
 ```tsx
 // Per state:
-allowedTargets?: string[]  // dari state ini boleh pindah ke mana saja (default: semua)
-locked?: boolean           // state final — item di dalamnya tidak bisa dipindah/di-drag
+allowedTargets?: string[]  // where items in this state may move (default: anywhere)
+locked?: boolean           // final state — items inside cannot be moved/dragged
 
-// Guard per item (opsional, di provider) — untuk permission/kondisi data:
+// Per-item guards (optional, on the provider) — for permissions/data conditions:
 <WorkflowBoardProvider
-  canMoveItem={(c) => userCanProcess && !c.isFrozen}   // item boleh dipindah?
-  canSelectItem={(c) => c.stage !== "accepted"}        // item boleh di-multi-select?
-  disabled={!userCanProcess}                           // matikan semua interaksi pindah
-  isMutating={moveMutation.isPending}                  // disable aksi saat mutasi jalan
+  canMoveItem={(c) => userCanProcess && !c.isFrozen}   // may this item be moved?
+  canSelectItem={(c) => c.stage !== "accepted"}        // may this item be multi-selected?
+  disabled={!userCanProcess}                           // disable all move interactions
+  isMutating={moveMutation.isPending}                  // disable actions while a mutation runs
 />
 ```
 
-## 3. View kanban, grid, list & multi-select
+## 3. Kanban, grid & list views + multi-select
 
-Ketiga view membaca provider yang sama, jadi selection & rule tetap konsisten saat pindah mode. Untuk kartu kanban/grid, gunakan `WorkflowSelectAvatar` (avatar merangkap checkbox ala Gmail); list view sudah punya kolom checkbox + select-all otomatis.
+All three views read the same provider, so selection & rules stay consistent when switching modes. For kanban/grid cards, use `WorkflowSelectAvatar` (a Gmail-style avatar that doubles as a checkbox); the list view already has an automatic checkbox column + select-all.
 
 ```tsx
-// KANBAN — drag & drop (multi-drag bila kartu yang di-drag sedang terpilih)
+// KANBAN — drag & drop (multi-drag when the dragged card is part of the selection)
 <WorkflowKanbanView<Candidate>
   renderItem={(c, { selected, dragging }) => <MyCard candidate={c} selected={selected} />}
-  columnChunk={10}                              // mode client: limit render per kolom
-  collapseStorageKey="app_selection_collapsed"  // persist collapse di localStorage
+  columnChunk={10}                              // client mode: render limit per column
+  collapseStorageKey="app_selection_collapsed"  // persist collapse state in localStorage
 />
 
-// GRID — kartu full + WorkflowStateSelect / WorkflowStateBadge per item
+// GRID — full cards + WorkflowStateSelect / WorkflowStateBadge per item
 <WorkflowGridView<Candidate>
-  items={pagedItems}                        // opsional: window hasil paging
+  items={pagedItems}                        // optional: the paged window
   renderItem={(c, { selected }) => <MyCard key={c.id} candidate={c} selected={selected} />}
 />
 
-// LIST — kolom checkbox & kolom status otomatis, tinggal definisikan kolom data
+// LIST — automatic checkbox & status columns, you only define the data columns
 <WorkflowListView<Candidate>
   items={pagedItems}
-  stateHeader="Tahap"
+  stateHeader="Stage"
   columns={[
-    { id: "name", header: "Kandidat", cell: (c) => <NameCell candidate={c} /> },
-    { id: "position", header: "Posisi", cell: (c) => c.position },
+    { id: "name", header: "Candidate", cell: (c) => <NameCell candidate={c} /> },
+    { id: "position", header: "Position", cell: (c) => c.position },
   ]}
 />
 
-// Di dalam kartu: avatar = tombol select (klik tidak membuka detail)
+// Inside a card: the avatar acts as the select button (clicking it doesn't open the detail)
 <WorkflowSelectAvatar item={candidate}>
   <Avatar>...</Avatar>
 </WorkflowSelectAvatar>
 ```
 
-## 4. Source data: satu query bersama vs query terpisah per view
+## 4. Data source: one shared query vs a separate query per view
 
-**Pattern A — satu source (paling sederhana):** `items` provider adalah **dataset akumulatif** — semua data yang sudah ke-fetch, dari query yang sama. Pagination grid/list hanyalah _window client-side_ di atas dataset itu. Jangan lupa clamp `page` karena `pageCount` bisa berubah saat data bertambah / item pindah state.
+**Pattern A — a single source (simplest):** the provider's `items` is an **accumulative dataset** — everything fetched so far, from the same query. Grid/list pagination is merely a _client-side window_ over that dataset. Don't forget to clamp `page`, because `pageCount` can change as data grows / items move between states.
 
 ```tsx
 const PAGE_SIZE = 10;
@@ -117,7 +117,7 @@ const safePage  = Math.min(page, pageCount - 1);            // clamp!
 const paged     = items.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
 
 <WorkflowBoardProvider
-  items={items}                            // dataset penuh → kanban & rule
+  items={items}                            // full dataset → kanban & rules
   pagination={{ page: safePage, pageCount, onPageChange: setPage }}
 >
   ...
@@ -126,22 +126,22 @@ const paged     = items.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
 </WorkflowBoardProvider>
 ```
 
-**Pattern B — query terpisah per view:** dipakai bila table/grid butuh paging/sort/filter **server-side lintas stage** sehingga tidak bisa dilayani dari data akumulatif kanban. Provider menerima **dua source** sekaligus: `items` untuk grid/list (page yang aktif saja) dan `kanbanItems` + `kanbanLoadMore` untuk kanban — handling state cukup di satu tempat, tanpa remount.
+**Pattern B — a separate query per view:** used when the table/grid needs **server-side paging/sorting/filtering across stages**, which the kanban's accumulative data can't serve. The provider accepts **two sources** at once: `items` for grid/list (only the active page) and `kanbanItems` + `kanbanLoadMore` for the kanban — state handling stays in one place, without remounting.
 
 ```tsx
 const [page, setPage] = useState(0);
 
-// Query kanban: infinite per kolom (lihat bagian 5) → kanbanItems
-// Query table/grid: offset server-side, bebas sort/filter lintas stage
+// Kanban query: infinite per column (see section 5) → kanbanItems
+// Table/grid query: server-side offset, free to sort/filter across stages
 const { data: tablePage } = useQuery({
   queryKey: ["candidates-table", page, sorters, filters],
   queryFn: () => fetchCandidates({ page, size: 10, sorters, filters }),
 });
 
 <WorkflowBoardProvider
-  items={tablePage?.rows ?? []}             // source grid/list: page aktif
-  kanbanItems={kanbanItems}                 // source kanban: akumulatif per kolom
-  kanbanLoadMore={{                         // load-more kanban, sekali di provider
+  items={tablePage?.rows ?? []}             // grid/list source: the active page
+  kanbanItems={kanbanItems}                 // kanban source: accumulative per column
+  kanbanLoadMore={{                         // kanban load-more, declared once on the provider
     hasMore:    (id) => byStage[id].hasNextPage ?? false,
     isLoading:  (id) => byStage[id].isFetchingNextPage,
     getTotal:   (id) => byStage[id].data?.pages[0]?.total,
@@ -150,24 +150,24 @@ const { data: tablePage } = useQuery({
   pagination={{
     page,
     pageCount: Math.ceil((tablePage?.total ?? 0) / 10),
-    onPageChange: setPage,                  // page berikutnya = refetch server
+    onPageChange: setPage,                  // next page = server refetch
   }}
 >
   ...
-  <WorkflowGridView ... />                  {/* tanpa prop items → pakai items provider */}
+  <WorkflowGridView ... />                  {/* without an items prop → uses the provider's items */}
 </WorkflowBoardProvider>
 ```
 
-> **Selection lintas source:** selection disimpan **by-id** dan diresolve dari union kedua source. Item terpilih di kanban tetap terhitung di bulk bar walau tidak tampak di page table aktif. Setelah mutasi pindah state, invalidate query kanban (kolom asal & tujuan) _dan_ query table sekaligus supaya kedua source tetap sinkron.
+> **Selection across sources:** the selection is stored **by id** and resolved from the union of both sources. An item selected in the kanban still counts in the bulk bar even if it isn't visible on the active table page. After a state-change mutation, invalidate the kanban queries (source & target columns) _and_ the table query together so both sources stay in sync.
 
 ## 5. Server mode: tanstack react-query infinite queries
 
-Pattern paling rapi untuk kanban dengan data besar: **satu** `useInfiniteQuery` **per kolom/state**, lalu flatten semua pages jadi source kanban.
+The cleanest pattern for a kanban with large datasets: **one** `useInfiniteQuery` **per column/state**, then flatten all pages into the kanban source.
 
 ```tsx
 const STAGE_IDS = ["applied", "interview", "accepted", "rejected"] as const;
 
-// Jumlah state statis → aman memanggil hook dalam loop (urutan stabil).
+// The number of states is static → calling hooks in a loop is safe (stable order).
 const queries = STAGE_IDS.map((stage) =>
   useInfiniteQuery({
     queryKey: ["candidates", stage],
@@ -178,13 +178,13 @@ const queries = STAGE_IDS.map((stage) =>
 );
 const byStage = Object.fromEntries(STAGE_IDS.map((s, i) => [s, queries[i]]));
 
-// Source kanban: gabungan semua pages semua kolom.
+// Kanban source: all pages of all columns combined.
 const kanbanItems = useMemo(
   () => queries.flatMap((q) => q.data?.pages.flatMap((p) => p.rows) ?? []),
   [queries],
 );
 
-// Mutasi pindah state: invalidate hanya kolom asal & tujuan.
+// State-change mutation: invalidate only the source & target columns.
 onMoveItems={(moved, target) => {
   moveMutation.mutate(
     { ids: moved.map((c) => c.id), stage: target.id },
@@ -200,11 +200,11 @@ onMoveItems={(moved, target) => {
 }}
 ```
 
-> Perhitungan "N tersisa" pada tombol load-more: `remaining = getTotal(stateId) − jumlah item loaded kolom itu`. Bila backend tidak mengembalikan total, jangan isi `getTotal` — label jadi "Muat lagi" dan keputusan ada/tidaknya data sepenuhnya dari `hasMore`.
+> How the "N remaining" count on the load-more button works: `remaining = getTotal(stateId) − the number of items loaded in that column`. If the backend doesn't return a total, leave `getTotal` out — the label becomes "Load more" and whether more data exists is decided purely by `hasMore`.
 
-## 6. Server mode: fetch biasa dengan append manual
+## 6. Server mode: plain fetch with manual append
 
-Tanpa library query pun sama saja: simpan dataset akumulatif + posisi page per state di React state, lalu append hasil fetch.
+It works the same without a query library: keep the accumulative dataset + the per-state page position in React state, then append each fetch result.
 
 ```tsx
 const [items, setItems] = useState<Candidate[]>([]);
@@ -217,14 +217,14 @@ const loadStage = async (stage: string) => {
     const nextPage = (meta[stage]?.page ?? -1) + 1;
     const res = await fetch(`/api/candidates?stage=${stage}&page=${nextPage}&size=10`).then((r) => r.json());
 
-    setItems((prev) => [...prev, ...res.rows]);   // append ke SATU source
+    setItems((prev) => [...prev, ...res.rows]);   // append into ONE source
     setMeta((prev) => ({ ...prev, [stage]: { page: nextPage, total: res.total } }));
   } finally {
     setLoading((prev) => { const n = new Set(prev); n.delete(stage); return n; });
   }
 };
 
-useEffect(() => { STAGE_IDS.forEach(loadStage); }, []);   // initial load per kolom
+useEffect(() => { STAGE_IDS.forEach(loadStage); }, []);   // initial load per column
 
 <WorkflowBoardProvider
   items={items}
@@ -240,7 +240,7 @@ useEffect(() => { STAGE_IDS.forEach(loadStage); }, []);   // initial load per ko
 
 ## 7. Server mode: refine.dev (useInfiniteList)
 
-Kontraknya identik — `useInfiniteList` per state, mapping 1:1 ke `kanbanLoadMore`:
+The contract is identical — one `useInfiniteList` per state, mapped 1:1 onto `kanbanLoadMore`:
 
 ```tsx
 const queries = STAGE_IDS.map((stage) =>
@@ -265,19 +265,19 @@ kanbanLoadMore={{
 }}
 ```
 
-## 8. Bulk bar & aksi custom
+## 8. Bulk bar & custom actions
 
-`WorkflowBulkBar` muncul otomatis saat ada item terpilih. Select tujuannya mengikuti rule workflow: state yang tidak bisa menerima satupun item terpilih di-disable, dan bila hanya sebagian yang lolos rule muncul hint `(n)`. Slot `children` untuk aksi custom yang membaca selection dari provider.
+`WorkflowBulkBar` appears automatically once items are selected. Its target Select follows the workflow rules: states that cannot accept a single selected item are disabled, and when only some of them pass the rules an `(n)` hint appears. The `children` slot is for custom actions that read the selection from the provider.
 
 ```tsx
 <WorkflowBulkBar
-  movePlaceholder="Pindahkan ke tahap..."
-  hideMoveAction={!userCanProcess} // sembunyikan aksi pindah bila tanpa izin
+  movePlaceholder="Move to stage..."
+  hideMoveAction={!userCanProcess} // hide the move action when the user lacks permission
 >
-  <CompareButton /> {/* aksi custom */}
+  <CompareButton /> {/* custom action */}
 </WorkflowBulkBar>;
 
-// Aksi custom membaca selection via hook:
+// A custom action reads the selection via the hook:
 const CompareButton = () => {
   const { selectedItems, clearSelection } = useWorkflowBoard<Candidate>();
   return (
@@ -287,13 +287,13 @@ const CompareButton = () => {
       disabled={selectedItems.length < 2 || selectedItems.length > 4}
       onClick={() => openCompare(selectedItems)}
     >
-      Bandingkan
+      Compare
     </Button>
   );
 };
 ```
 
-## Catatan
+## Notes
 
-- Demo live lengkap (kanban/grid/list, bulk bar, load-more dengan latency simulasi): playground → section **Workflow Board**.
-- Untuk tabel data biasa tanpa workflow → lihat [Table & Pagination](./table-pagination.md).
+- Full live demo (kanban/grid/list, bulk bar, load-more with simulated latency): playground → **Workflow Board** section.
+- For plain data tables without a workflow → see [Table & Pagination](./table-pagination.md).

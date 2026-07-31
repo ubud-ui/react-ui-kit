@@ -1,6 +1,6 @@
 # Dialog & AlertDialog
 
-Modal dialog standar, dialog dengan body scrollable, dialog konfirmasi siap pakai, dan AlertDialog.
+Standard modal dialog, dialog with a scrollable body, a ready-made confirmation dialog, and AlertDialog.
 
 ## Import
 
@@ -28,31 +28,31 @@ import {
 
 ## Dialog
 
-`DialogBody` opsional — konten panjang discroll di body, sementara header & footer tetap terlihat:
+`DialogBody` is optional — long content scrolls inside the body while the header & footer stay visible:
 
 ```tsx
 <Dialog>
   <DialogTrigger asChild>
-    <Button variant="outline">Buka Dialog</Button>
+    <Button variant="outline">Open Dialog</Button>
   </DialogTrigger>
   <DialogContent>
     <DialogHeader>
-      <DialogTitle>Judul</DialogTitle>
-      <DialogDescription>Deskripsi singkat.</DialogDescription>
+      <DialogTitle>Title</DialogTitle>
+      <DialogDescription>A short description.</DialogDescription>
     </DialogHeader>
-    <DialogBody>Konten panjang di sini…</DialogBody>
+    <DialogBody>Long content goes here…</DialogBody>
     <DialogFooter>
-      <Button>Simpan</Button>
+      <Button>Save</Button>
     </DialogFooter>
   </DialogContent>
 </Dialog>
 ```
 
-Untuk kontrol dari luar, pakai `open` + `onOpenChange` pada `Dialog` (tanpa `DialogTrigger`).
+For external control, use `open` + `onOpenChange` on `Dialog` (without `DialogTrigger`).
 
 ## ConfirmationDialog
 
-Dialog konfirmasi siap pakai — controlled, cocok untuk aksi destructive. `buttonVariant` mengatur varian tombol konfirmasinya:
+A ready-made confirmation dialog — controlled, ideal for destructive actions. `buttonVariant` sets the variant of the confirm button:
 
 ```tsx
 const [open, setOpen] = useState(false);
@@ -67,35 +67,35 @@ const [open, setOpen] = useState(false);
   }}
 >
   <DialogTrigger asChild>
-    <Button variant="outline">Hapus</Button>
+    <Button variant="outline">Delete</Button>
   </DialogTrigger>
 </ConfirmationDialog>;
 ```
 
 ## AlertDialog
 
-Komposisi manual ala shadcn bila butuh kontrol penuh atas isi konfirmasi:
+Manual shadcn-style composition when you need full control over the confirmation content:
 
 ```tsx
 <AlertDialog>
   <AlertDialogTrigger asChild>
-    <Button variant="destructive">Hapus Data</Button>
+    <Button variant="destructive">Delete Data</Button>
   </AlertDialogTrigger>
   <AlertDialogContent>
     <AlertDialogHeader>
-      <AlertDialogTitle>Yakin ingin menghapus?</AlertDialogTitle>
+      <AlertDialogTitle>Are you sure you want to delete this?</AlertDialogTitle>
     </AlertDialogHeader>
     <AlertDialogFooter>
-      <AlertDialogCancel>Batal</AlertDialogCancel>
-      <AlertDialogAction onClick={deleteItem}>Ya, hapus</AlertDialogAction>
+      <AlertDialogCancel>Cancel</AlertDialogCancel>
+      <AlertDialogAction onClick={deleteItem}>Yes, delete</AlertDialogAction>
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>
 ```
 
-## Kapan pakai yang mana
+## Which one to use when
 
-- **Dialog**: form/konten interaktif di modal.
-- **ConfirmationDialog**: konfirmasi cepat dengan teks standar.
-- **AlertDialog**: konfirmasi dengan isi custom; tidak bisa ditutup dengan klik overlay (sesuai semantik Radix).
-- Panel dari sisi layar → lihat [Sheet & Drawer](./sheet-drawer.md).
+- **Dialog**: forms/interactive content inside a modal.
+- **ConfirmationDialog**: quick confirmation with standard copy.
+- **AlertDialog**: confirmation with custom content; cannot be dismissed by clicking the overlay (per Radix semantics).
+- Panels sliding in from a screen edge → see [Sheet & Drawer](./sheet-drawer.md).

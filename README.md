@@ -116,31 +116,35 @@ export function Example() {
 }
 ```
 
+### Next.js (App Router)
+
+The whole bundle is already marked `"use client"`, so ui-kit components can be imported from a Client Component as well as from a Server Component (Next automatically treats them as a client boundary) — no need to add `"use client"` yourself or configure `transpilePackages`.
+
 ## 📚 Component Docs
 
-Setiap komponen punya dokumentasi markdown di folder [`docs/`](./docs) — berisi import, props, contoh pakai, dan panduan "kapan pakai yang mana". Cocok dibaca langsung oleh developer maupun AI Agent di consumer app (arahkan agent untuk membaca `node_modules/@ubud-ui/react-ui-kit/docs/*.md` atau repo ini).
+Every component has markdown documentation in the [`docs/`](./docs) folder — imports, props, usage examples, and "which one to use when" guidance. Suitable to be read directly by developers as well as AI Agents in consumer apps (point the agent at `node_modules/@ubud-ui/react-ui-kit/docs/*.md` or at this repo).
 
-### Umum
+### General
 
-| Docs                                         | Komponen                             |
-| -------------------------------------------- | ------------------------------------ |
-| [Button](./docs/button.md)                   | `Button` — varian, ukuran, `asChild` |
-| [Badge & Alert](./docs/badge-alert.md)       | `Badge` (12 varian + shape), `Alert` |
-| [Avatar & Tooltip](./docs/avatar-tooltip.md) | `Avatar`, `Tooltip`                  |
+| Docs                                         | Components                             |
+| -------------------------------------------- | -------------------------------------- |
+| [Button](./docs/button.md)                   | `Button` — variants, sizes, `asChild`  |
+| [Badge & Alert](./docs/badge-alert.md)       | `Badge` (12 variants + shape), `Alert` |
+| [Avatar & Tooltip](./docs/avatar-tooltip.md) | `Avatar`, `Tooltip`                    |
 
 ### Form & Input
 
-| Docs                                 | Komponen                                                                        |
+| Docs                                 | Components                                                                      |
 | ------------------------------------ | ------------------------------------------------------------------------------- |
 | [Input](./docs/input.md)             | `Input`, `Label`, `Textarea`, `PasswordInput`, `CurrencyInput`, `InputOTP`      |
 | [Selection](./docs/selection.md)     | `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `Toggle`, `ToggleGroup` |
 | [Date Picker](./docs/date-picker.md) | `DatePicker`, `DateRangePicker`, `Calendar`                                     |
 | [Combobox](./docs/combobox.md)       | `Combobox` — searchable select, server-side search                              |
-| [Form Standar](./docs/form.md)       | `Form`, `FormField`, `FormSection` — aturan standar form (RHF + zod)            |
+| [Form Standard](./docs/form.md)      | `Form`, `FormField`, `FormSection` — standard form rules (RHF + zod)            |
 
-### Tampilan Data
+### Data Display
 
-| Docs                                             | Komponen                                                            |
+| Docs                                             | Components                                                          |
 | ------------------------------------------------ | ------------------------------------------------------------------- |
 | [Table & Pagination](./docs/table-pagination.md) | `Table`, `Pagination`                                               |
 | [Accordion & Tabs](./docs/accordion-tabs.md)     | `Accordion`, `Tabs`                                                 |
@@ -150,23 +154,23 @@ Setiap komponen punya dokumentasi markdown di folder [`docs/`](./docs) — beris
 
 ### Overlay
 
-| Docs                                             | Komponen                                      |
+| Docs                                             | Components                                    |
 | ------------------------------------------------ | --------------------------------------------- |
 | [Dialog](./docs/dialog.md)                       | `Dialog`, `ConfirmationDialog`, `AlertDialog` |
 | [Sheet & Drawer](./docs/sheet-drawer.md)         | `Sheet`, `FloatingSheet`, `Drawer`            |
 | [Dropdown & Popover](./docs/dropdown-popover.md) | `DropdownMenu`, `Popover`, `HoverCard`        |
 | [Toast](./docs/toast.md)                         | `Toaster` + `toast` (sonner)                  |
 
-### Layout & Integrasi
+### Layout & Integration
 
-| Docs                                           | Komponen                                                                                                           |
+| Docs                                           | Components                                                                                                         |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [Sidebar Template](./docs/sidebar-template.md) | `SidebarTemplate` — app shell lengkap: rail, menu, app switcher, theme, topbar                                     |
+| [Sidebar Template](./docs/sidebar-template.md) | `SidebarTemplate` — complete app shell: rail, menu, app switcher, theme, topbar                                    |
 | [App Shell](./docs/app-shell.md)               | `NavigationProvider`, `NavigationButtons`, `BreadcrumbNav`, `GlobalSearch`, `EntitySwitcher`, `NotificationButton` |
 | [Storage](./docs/storage.md)                   | `StorageProvider`, `StorageFileUploader`, `useStorageFiles`                                                        |
-| [Chunk Storage](./docs/chunk-storage.md)       | `ChunkStorageProvider`, `ChunkStorageFileUploader`, `useChunkStorage` — upload file besar per chunk                |
+| [Chunk Storage](./docs/chunk-storage.md)       | `ChunkStorageProvider`, `ChunkStorageFileUploader`, `useChunkStorage` — large file upload per chunk                |
 
-> Demo interaktif semua komponen tersedia di playground: `npm run dev:playground`.
+> An interactive demo of every component is available in the playground: `npm run dev:playground`.
 
 ## 🌙 Dark Mode & Themed Palettes
 

@@ -1,6 +1,6 @@
 # Button
 
-Tombol dengan sistem varian CVA — dipakai untuk semua aksi klik di aplikasi.
+Button with a CVA variant system — used for every click action in the application.
 
 ## Import
 
@@ -8,47 +8,47 @@ Tombol dengan sistem varian CVA — dipakai untuk semua aksi klik di aplikasi.
 import { Button } from "@ubud-ui/react-ui-kit";
 ```
 
-## Props utama
+## Main props
 
-| Prop       | Nilai                                                                                                | Default   | Keterangan                                                                      |
-| ---------- | ---------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------- |
-| `variant`  | `default` `secondary` `tertiary` `success` `warning` `danger` `destructive` `outline` `ghost` `link` | `default` | Gaya visual tombol                                                              |
-| `size`     | `sm` `default` `lg` `icon` `none`                                                                    | `default` | `icon` = tombol persegi untuk icon; `none` = tanpa padding/height (link inline) |
-| `asChild`  | `boolean`                                                                                            | `false`   | Render sebagai elemen anak (mis. `<Link>`) tanpa wrapper                        |
-| `disabled` | `boolean`                                                                                            | `false`   | —                                                                               |
+| Prop       | Values                                                                                               | Default   | Description                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------- |
+| `variant`  | `default` `secondary` `tertiary` `success` `warning` `danger` `destructive` `outline` `ghost` `link` | `default` | Visual style of the button                                                 |
+| `size`     | `sm` `default` `lg` `icon` `none`                                                                    | `default` | `icon` = square button for icons; `none` = no padding/height (inline link) |
+| `asChild`  | `boolean`                                                                                            | `false`   | Render as the child element (e.g. `<Link>`) without a wrapper              |
+| `disabled` | `boolean`                                                                                            | `false`   | —                                                                          |
 
-## Contoh pemakaian
+## Usage example
 
 ```tsx
 <Button variant="default" size="default" onClick={handleSave}>
-  Simpan
+  Save
 </Button>
 
 <Button variant="outline" size="sm" disabled={isPending}>
-  Batal
+  Cancel
 </Button>
 
-// Tombol icon
-<Button variant="outline" size="icon" aria-label="Cari">
+// Icon button
+<Button variant="outline" size="icon" aria-label="Search">
   <MagnifyingGlassIcon className="size-5" />
 </Button>
 ```
 
-### Link inline di tengah kalimat
+### Inline link inside a sentence
 
-`size="none"` menghilangkan padding/height sehingga tombol menyatu dengan alur teks:
+`size="none"` removes padding/height so the button blends into the text flow:
 
 ```tsx
 <p>
-  Dengan menyetujui, Anda menerima{" "}
+  By continuing, you accept our{" "}
   <Button variant="link" size="none" onClick={openTerms}>
-    syarat & ketentuan
+    terms & conditions
   </Button>
   .
 </p>
 ```
 
-## Catatan
+## Notes
 
-- `danger` vs `destructive`: keduanya merah — `destructive` mengikuti token shadcn, `danger` mengikuti skala warna brand.
-- Demo live semua varian & ukuran: buka playground → section **Button**.
+- `danger` vs `destructive`: both are red — `destructive` follows the shadcn token, `danger` follows the brand color scale.
+- Live demo of every variant & size: open the playground → **Button** section.

@@ -1,6 +1,6 @@
 # Badge & Alert
 
-Label status kecil (Badge) dan panel pesan kontekstual (Alert).
+Small status labels (Badge) and contextual message panels (Alert).
 
 ## Import
 
@@ -10,38 +10,38 @@ import { Alert, AlertDescription, AlertTitle, Badge } from "@ubud-ui/react-ui-ki
 
 ## Badge
 
-| Prop      | Nilai                                                                                                                 | Default   |
+| Prop      | Values                                                                                                                | Default   |
 | --------- | --------------------------------------------------------------------------------------------------------------------- | --------- |
 | `variant` | `default` `secondary` `tertiary` `destructive` `outline` `info` `success` `warning` `danger` `orange` `purple` `gray` | `default` |
-| `shape`   | `pill` (kapsul) \| `default` (sudut membulat biasa)                                                                   | `pill`    |
+| `shape`   | `pill` (capsule) \| `default` (regular rounded corners)                                                               | `pill`    |
 
 ```tsx
-<Badge variant="success">3 lowongan</Badge>
-<Badge variant="warning" shape="default">Menunggu</Badge>
-<Badge variant="gray">Nonaktif</Badge>
+<Badge variant="success">3 vacancies</Badge>
+<Badge variant="warning" shape="default">Pending</Badge>
+<Badge variant="gray">Inactive</Badge>
 ```
 
 ## Alert
 
-| Prop          | Nilai                                         | Keterangan                                 |
-| ------------- | --------------------------------------------- | ------------------------------------------ |
-| `variant`     | `default` `info` `success` `warning` `danger` | Warna & icon menyesuaikan                  |
-| `title`       | `string`                                      | Shortcut — tanpa perlu `AlertTitle` manual |
-| `description` | `string`                                      | Shortcut — tanpa perlu `AlertDescription`  |
-| `onClose`     | `() => void`                                  | Opsional; bila diisi muncul tombol tutup   |
+| Prop          | Values                                        | Description                                        |
+| ------------- | --------------------------------------------- | -------------------------------------------------- |
+| `variant`     | `default` `info` `success` `warning` `danger` | Colors & icon adapt accordingly                    |
+| `title`       | `string`                                      | Shortcut — no need for a manual `AlertTitle`       |
+| `description` | `string`                                      | Shortcut — no need for a manual `AlertDescription` |
+| `onClose`     | `() => void`                                  | Optional; when provided a close button appears     |
 
-### Cara singkat (shortcut props)
+### Shorthand (shortcut props)
 
 ```tsx
-<Alert variant="success" title="Berhasil" description="Data berhasil disimpan." />
-<Alert variant="danger" title="Gagal" description="Terjadi kesalahan." onClose={handleClose} />
+<Alert variant="success" title="Success" description="Data saved successfully." />
+<Alert variant="danger" title="Failed" description="Something went wrong." onClose={handleClose} />
 ```
 
-### Cara komposisi (kontrol penuh isi)
+### Composition (full control over the content)
 
 ```tsx
 <Alert>
-  <AlertTitle>Informasi</AlertTitle>
-  <AlertDescription>Konten bebas di sini — boleh berisi tombol, link, dsb.</AlertDescription>
+  <AlertTitle>Information</AlertTitle>
+  <AlertDescription>Any content here — buttons, links, and so on are allowed.</AlertDescription>
 </Alert>
 ```

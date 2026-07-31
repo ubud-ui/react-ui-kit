@@ -1,10 +1,10 @@
-# App Shell (Top Bar & Navigasi)
+# App Shell (Top Bar & Navigation)
 
-Komponen standar top bar aplikasi: `NavigationProvider` + `useNavigationHistory` (riwayat navigasi), `NavigationButtons` (back/forward), `BreadcrumbNav`, `GlobalSearch`, `EntitySwitcher`, dan `NotificationButton`.
+Standard application top bar components: `NavigationProvider` + `useNavigationHistory` (navigation history), `NavigationButtons` (back/forward), `BreadcrumbNav`, `GlobalSearch`, `EntitySwitcher`, and `NotificationButton`.
 
-## NavigationProvider — pasang sekali di root
+## NavigationProvider — mount once at the root
 
-Merekam riwayat navigasi (persist di **sessionStorage** — tahan refresh), menjadi sumber data untuk `NavigationButtons` dan `previousPath`:
+Records navigation history (persisted in **sessionStorage** — survives refreshes) and acts as the data source for `NavigationButtons` and `previousPath`:
 
 ```tsx
 import { NavigationProvider, useNavigationHistory } from "@ubud-ui/react-ui-kit";
@@ -15,16 +15,16 @@ const App = () => (
   </NavigationProvider>
 );
 
-// Di komponen mana pun di dalam provider:
+// In any component inside the provider:
 const { currentPath, previousPath, push, replace } = useNavigationHistory();
-push("/products/123");           // navigasi + tercatat di riwayat
-replace("/products?q=kopi");     // ganti URL tanpa menambah riwayat (cocok untuk filter)
+push("/products/123"); // navigate + record in history
+replace("/products?q=coffee"); // change the URL without adding history (ideal for filters)
 ```
 
-### Pattern: filter di query params + back yang mempertahankan filter
+### Pattern: filters in query params + back that preserves the filters
 
-- Simpan state filter di URL via `replace` → refresh & back mengembalikan filter yang sama.
-- Di halaman detail, link "kembali ke list" pakai `previousPath` agar query params filter terakhir ikut terbawa.
+- Keep filter state in the URL via `replace` → refresh & back restore the same filters.
+- On a detail page, make the "back to list" link use `previousPath` so the last filter query params come along.
 
 ```tsx
 const listHref = previousPath?.startsWith("/products?") ? previousPath : "/products";
@@ -35,35 +35,35 @@ const listHref = previousPath?.startsWith("/products?") ? previousPath : "/produ
 ```tsx
 import { BreadcrumbNav, NavigationButtons } from "@ubud-ui/react-ui-kit";
 
-// Tombol back/forward ala browser — otomatis baca riwayat NavigationProvider
+// Browser-style back/forward buttons — automatically read the NavigationProvider history
 <NavigationButtons />
 
-<BreadcrumbNav items={[{ label: "Beranda", href: "/" }, { label: "Produk", href: "/products" }, { label: "Detail" }]} />
+<BreadcrumbNav items={[{ label: "Home", href: "/" }, { label: "Products", href: "/products" }, { label: "Detail" }]} />
 ```
 
-Item breadcrumb: `label` (string/ReactNode) + `href` opsional (item terakhir tanpa `href` = halaman aktif).
+Breadcrumb item: `label` (string/ReactNode) + optional `href` (the last item without an `href` = the current page).
 
 ## GlobalSearch
 
-`onSearch` dipanggil saat mengetik → suplai hasil via `groups`:
+`onSearch` fires as the user types → supply the results via `groups`:
 
 ```tsx
 import { GlobalSearch, type GlobalSearchGroup } from "@ubud-ui/react-ui-kit";
 
 const groups: GlobalSearchGroup[] = [
   {
-    label: "Produk",
+    label: "Products",
     items: results.map((p) => ({
       id: p.id,
       title: p.name,
       description: p.category,
-      imageUrl: p.thumbnailUrl,                        // opsional: thumbnail
-      trailing: <Badge variant="success">Tersedia</Badge>, // opsional: elemen kanan
+      imageUrl: p.thumbnailUrl, // optional: thumbnail
+      trailing: <Badge variant="success">In stock</Badge>, // optional: right-hand element
     })),
   },
 ];
 
-<GlobalSearch groups={groups} placeholder="Cari produk..." onSearch={setKeyword} onSelect={(item) => push(`/products/${item.id}`)} />
+<GlobalSearch groups={groups} placeholder="Search products..." onSearch={setKeyword} onSelect={(item) => push(`/products/${item.id}`)} />;
 ```
 
 ## EntitySwitcher & NotificationButton
@@ -71,15 +71,13 @@ const groups: GlobalSearchGroup[] = [
 ```tsx
 import { EntitySwitcher, NotificationButton, type NotificationItem, type SwitcherEntity } from "@ubud-ui/react-ui-kit";
 
-const entities: SwitcherEntity[] = [
-  { id: "org-1", name: "PT Ubud Sejahtera", description: "Perusahaan" },
-];
+const entities: SwitcherEntity[] = [{ id: "org-1", name: "PT Ubud Sejahtera", description: "Company" }];
 
-// >1 entity → dropdown switcher; 1 entity → badge saja (onClick opsional); entities=[] + loading → skeleton
-<EntitySwitcher entities={entities} activeId={activeId} onSwitch={(entity) => setActiveId(entity.id)} />
+// >1 entity → dropdown switcher; 1 entity → badge only (onClick optional); entities=[] + loading → skeleton
+<EntitySwitcher entities={entities} activeId={activeId} onSwitch={(entity) => setActiveId(entity.id)} />;
 
 const notifications: NotificationItem[] = [
-  { id: 1, title: "Pesanan baru", description: "Menunggu konfirmasi.", time: "5 menit lalu", read: false },
+  { id: 1, title: "New order", description: "Waiting for confirmation.", time: "5 minutes ago", read: false },
 ];
 
 <NotificationButton
@@ -87,12 +85,12 @@ const notifications: NotificationItem[] = [
   onItemClick={(item) => markAsRead(item.id)}
   onMarkAllRead={() => markAllRead()}
   onViewAll={() => push("/notifications")}
-/>
+/>;
 ```
 
-## Contoh susunan top bar lengkap
+## Example of a complete top bar layout
 
-Kolom kiri & kanan sama-sama `flex-1` supaya search selalu di tengah:
+The left & right columns are both `flex-1` so the search stays perfectly centered:
 
 ```tsx
 <div className="flex items-center gap-2 border-b bg-background px-4 py-2">
@@ -111,4 +109,4 @@ Kolom kiri & kanan sama-sama `flex-1` supaya search selalu di tengah:
 </div>
 ```
 
-Demo lengkap list + detail (filter query params, back/forward, refresh-safe): playground → section **App Shell** → "Buka Demo List + Detail".
+A full list + detail demo (query-param filters, back/forward, refresh-safe): playground → **App Shell** section → "Open List + Detail Demo".

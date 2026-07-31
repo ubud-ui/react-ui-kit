@@ -1,20 +1,26 @@
 # DropdownMenu, Popover & HoverCard
 
-Konten melayang yang menempel pada trigger: menu/panel via klik (DropdownMenu, Popover) dan preview via hover (HoverCard).
+Floating content anchored to a trigger: menus/panels on click (DropdownMenu, Popover) and previews on hover (HoverCard).
 
 ## Import
 
 ```tsx
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
-  HoverCard, HoverCardContent, HoverCardTrigger,
-  Popover, PopoverContent, PopoverTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
 } from "@ubud-ui/react-ui-kit";
 ```
 
 ## DropdownMenu
 
-Konten bebas — contoh umum: panel filter berisi Accordion + DateRangePicker. `open`/`onOpenChange` opsional; pakai controlled bila perlu menutup manual (mis. setelah klik "Terapkan"):
+The content is free-form — a common example is a filter panel containing an Accordion + DateRangePicker. `open`/`onOpenChange` are optional; go controlled when you need to close it manually (e.g. after clicking "Apply"):
 
 ```tsx
 const [open, setOpen] = useState(false);
@@ -23,42 +29,42 @@ const [open, setOpen] = useState(false);
   <DropdownMenuTrigger asChild>
     <Button variant="outline">Filter</Button>
   </DropdownMenuTrigger>
-  {/* p-0 bila kontennya bukan menu item biasa (form/accordion/dll) */}
+  {/* p-0 when the content is not a regular menu item (form/accordion/etc.) */}
   <DropdownMenuContent className="w-[300px] p-0" align="start">
-    {/* konten bebas: Accordion, DateRangePicker, checkbox filter, dll. */}
+    {/* free-form content: Accordion, DateRangePicker, filter checkboxes, etc. */}
   </DropdownMenuContent>
-</DropdownMenu>
+</DropdownMenu>;
 ```
 
 ## Popover
 
-Dibuka via klik — untuk form kecil, filter, atau info singkat yang interaktif:
+Opened on click — for small forms, filters, or interactive short info:
 
 ```tsx
 <Popover>
   <PopoverTrigger asChild>
     <Button variant="outline">Popover</Button>
   </PopoverTrigger>
-  <PopoverContent>Konten popover bebas — form, filter, atau info singkat.</PopoverContent>
+  <PopoverContent>Free-form popover content — a form, filter, or brief info.</PopoverContent>
 </Popover>
 ```
 
 ## HoverCard
 
-Muncul saat hover — untuk preview info (profil, ringkasan entitas):
+Appears on hover — for info previews (profiles, entity summaries):
 
 ```tsx
 <HoverCard>
   <HoverCardTrigger asChild>
     <Button variant="link">@ubud-ui</Button>
   </HoverCardTrigger>
-  <HoverCardContent>Info tambahan saat hover.</HoverCardContent>
+  <HoverCardContent>Extra info shown on hover.</HoverCardContent>
 </HoverCard>
 ```
 
-## Kapan pakai yang mana
+## Which one to use when
 
-- **DropdownMenu**: daftar aksi/menu, atau panel filter yang menempel tombol.
-- **Popover**: konten interaktif kecil yang bukan menu.
-- **HoverCard**: preview read-only saat hover (tidak bisa diandalkan di layar sentuh).
-- Teks penjelas 1 kalimat non-interaktif → [Tooltip](./avatar-tooltip.md).
+- **DropdownMenu**: action/menu lists, or a filter panel anchored to a button.
+- **Popover**: small interactive content that is not a menu.
+- **HoverCard**: read-only preview on hover (not reliable on touch screens).
+- A single non-interactive sentence of explanation → [Tooltip](./avatar-tooltip.md).

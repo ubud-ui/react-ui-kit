@@ -1,6 +1,6 @@
 # Avatar & Tooltip
 
-Foto profil dengan fallback inisial, dan tooltip penjelas singkat.
+Profile pictures with initials fallback, and short explanatory tooltips.
 
 ## Import
 
@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage, Tooltip, TooltipContent, TooltipTr
 
 ## Avatar
 
-`AvatarFallback` tampil otomatis saat gambar gagal dimuat atau tidak ada:
+`AvatarFallback` appears automatically when the image fails to load or is missing:
 
 ```tsx
 <Avatar>
@@ -18,7 +18,7 @@ import { Avatar, AvatarFallback, AvatarImage, Tooltip, TooltipContent, TooltipTr
   <AvatarFallback>{user.initials}</AvatarFallback>
 </Avatar>
 
-// Tanpa gambar — fallback berwarna
+// Without an image — colored fallback
 <Avatar>
   <AvatarFallback className="bg-primary-100 text-primary-700">MR</AvatarFallback>
 </Avatar>
@@ -26,33 +26,33 @@ import { Avatar, AvatarFallback, AvatarImage, Tooltip, TooltipContent, TooltipTr
 
 ## Tooltip
 
-`asChild` membuat trigger menempel langsung ke elemen anak tanpa wrapper tambahan:
+`asChild` makes the trigger attach directly to the child element without an extra wrapper:
 
 ```tsx
 <Tooltip>
   <TooltipTrigger asChild>
-    <Button variant="outline">Hover saya</Button>
+    <Button variant="outline">Hover me</Button>
   </TooltipTrigger>
-  <TooltipContent>Penjelasan singkat aksi ini</TooltipContent>
+  <TooltipContent>A short explanation of this action</TooltipContent>
 </Tooltip>
 ```
 
 ### Variant
 
-Default tooltip monokrom mengikuti theme (hitam di light mode, putih di dark mode). Gunakan `variant` bila perlu tampilan lain:
+By default the tooltip is monochrome and follows the theme (black in light mode, white in dark mode). Use `variant` when a different look is needed:
 
-| Variant   | Tampilan                                                 |
-| --------- | -------------------------------------------------------- |
-| `default` | Monokrom — `bg-foreground text-background` (theme-aware) |
-| `primary` | Warna primary theme                                      |
-| `outline` | Latar popover dengan border + shadow                     |
+| Variant   | Appearance                                                 |
+| --------- | ---------------------------------------------------------- |
+| `default` | Monochrome — `bg-foreground text-background` (theme-aware) |
+| `primary` | Theme primary color                                        |
+| `outline` | Popover background with border + shadow                    |
 
 ```tsx
-<TooltipContent variant="primary">Aksi utama</TooltipContent>
-<TooltipContent variant="outline">Info netral</TooltipContent>
+<TooltipContent variant="primary">Primary action</TooltipContent>
+<TooltipContent variant="outline">Neutral info</TooltipContent>
 ```
 
-## Catatan
+## Notes
 
-- `TooltipContent` menerima `side` (`top`/`right`/`bottom`/`left`) dan `sideOffset` untuk mengatur posisi.
-- Tooltip hanya untuk penjelasan singkat — konten interaktif gunakan [Popover](./dropdown-popover.md).
+- `TooltipContent` accepts `side` (`top`/`right`/`bottom`/`left`) and `sideOffset` to control positioning.
+- Tooltips are for short explanations only — use a [Popover](./dropdown-popover.md) for interactive content.

@@ -1,10 +1,10 @@
 # Toast (Sonner)
 
-Notifikasi toast berbasis [sonner](https://sonner.emilkowal.ski/) dengan styling & ikon ui-kit.
+Toast notifications based on [sonner](https://sonner.emilkowal.ski/) with ui-kit styling & icons.
 
 ## Setup
 
-Mount `Toaster` **sekali** di root aplikasi — komponen `Toaster` dari ui-kit sudah membawa styling & ikon success/error/warning/info yang konsisten:
+Mount `Toaster` **once** at the application root — the ui-kit `Toaster` already ships consistent styling and success/error/warning/info icons:
 
 ```tsx
 import { Toaster } from "@ubud-ui/react-ui-kit";
@@ -17,21 +17,21 @@ const App = () => (
 );
 ```
 
-## Pemakaian
+## Usage
 
-Panggil `toast` dari mana saja — import langsung dari `"sonner"`:
+Call `toast` from anywhere — import it directly from `"sonner"`:
 
 ```tsx
 import { toast } from "sonner";
 
-toast.success("Berhasil!", { description: "Data tersimpan." });
-toast.error("Gagal!", { description: "Terjadi kesalahan server." });
-toast.warning("Perhatian", { description: "Sesi hampir berakhir." });
-toast.info("Info", { description: "Contoh toast informasi." });
+toast.success("Success!", { description: "Data has been saved." });
+toast.error("Failed!", { description: "A server error occurred." });
+toast.warning("Heads up", { description: "Your session is about to expire." });
+toast.info("Info", { description: "An informational toast example." });
 ```
 
-## Catatan
+## Notes
 
-- Argumen pertama = judul; `description` opsional untuk detail.
-- API sonner lain (promise, action, duration, dsb.) tetap tersedia — lihat dokumentasi sonner.
-- Jangan mount lebih dari satu `Toaster`; toast dobel biasanya gejala Toaster dimount di beberapa layout.
+- The first argument is the title; `description` is optional for details.
+- Other sonner APIs (promise, action, duration, etc.) remain available — see the sonner documentation.
+- Never mount more than one `Toaster`; duplicated toasts are usually a symptom of Toaster being mounted in several layouts.

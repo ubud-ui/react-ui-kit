@@ -1,6 +1,6 @@
 # Combobox
 
-Dropdown pilihan dengan pencarian (searchable), tombol clear, dan dukungan pencarian server-side.
+A select dropdown with search (searchable), a clear button, and support for server-side search.
 
 ## Import
 
@@ -8,9 +8,9 @@ Dropdown pilihan dengan pencarian (searchable), tombol clear, dan dukungan penca
 import { Combobox } from "@ubud-ui/react-ui-kit";
 ```
 
-## Contoh pemakaian
+## Usage example
 
-`options` bertipe `{ value: string; label: string }[]`:
+`options` is typed as `{ value: string; label: string }[]`:
 
 ```tsx
 const [selected, setSelected] = useState<{ value: string; label: string } | null>(null);
@@ -20,28 +20,28 @@ const [options, setOptions] = useState(allOptions);
   initialValue={selected}
   options={options}
   onChange={(val) => setSelected(val)}
-  onClear={() => setSelected(null)} // clearable → tombol X
+  onClear={() => setSelected(null)} // clearable → X button
   searchable
   clearable
-  customableSearch // search dikontrol sendiri (server-side)
-  onSearch={(keyword) => refetch(keyword)} // debounce/fetch di sisi aplikasi
+  customableSearch // search controlled by you (server-side)
+  onSearch={(keyword) => refetch(keyword)} // debounce/fetch on the app side
 />;
 ```
 
-## Props utama
+## Main props
 
-| Prop                          | Keterangan                                                            |
+| Prop                          | Description                                                           |
 | ----------------------------- | --------------------------------------------------------------------- |
-| `initialValue`                | Opsi terpilih saat ini (`{ value, label }` atau `null`)               |
-| `options`                     | Daftar opsi yang ditampilkan                                          |
-| `onChange`                    | Dipanggil saat user memilih opsi                                      |
-| `onClear`                     | Dipanggil saat tombol X ditekan (aktif bila `clearable`)              |
-| `searchable`                  | Menampilkan input pencarian di dalam dropdown                         |
-| `customableSearch`            | Pencarian dikontrol aplikasi (bukan filter client bawaan)             |
-| `customableSearchPlaceholder` | Placeholder input pencarian                                           |
-| `onSearch`                    | Callback keyword — lakukan filter/fetch sendiri lalu update `options` |
-| `prependIcon` / `appendIcon`  | Icon di kiri/kanan trigger (ReactNode)                                |
+| `initialValue`                | Currently selected option (`{ value, label }` or `null`)              |
+| `options`                     | The list of options being displayed                                   |
+| `onChange`                    | Called when the user picks an option                                  |
+| `onClear`                     | Called when the X button is pressed (active when `clearable`)         |
+| `searchable`                  | Shows a search input inside the dropdown                              |
+| `customableSearch`            | Search is controlled by the app (not the built-in client-side filter) |
+| `customableSearchPlaceholder` | Placeholder for the search input                                      |
+| `onSearch`                    | Keyword callback — run your own filter/fetch, then update `options`   |
+| `prependIcon` / `appendIcon`  | Icon on the left/right of the trigger (ReactNode)                     |
 
-## Pattern server-side search
+## Server-side search pattern
 
-Untuk pencarian ke API, aktifkan `customableSearch` dan lakukan fetch di `onSearch` (disarankan dengan debounce), lalu perbarui state `options` dari hasilnya. Combobox tidak melakukan fetch sendiri.
+For API-backed search, enable `customableSearch` and fetch inside `onSearch` (debouncing is recommended), then update the `options` state from the result. Combobox never fetches on its own.
