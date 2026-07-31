@@ -1,0 +1,51 @@
+name: Publish Package to npm
+
+# Rilis berbasis tag: `npm version patch|minor|major` membuat commit + tag vX.Y.Z,
+# lalu `git push --follow-tags` memicu workflow ini untuk publish otomatis.
+on:
+  push:
+    tags:
+      - "v*"
+  # Bisa juga dijalankan manual dari tab Actions (publish versi di package.json)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # OIDC untuk npm Trusted Publishing — tanpa NPM_TOKEN/secret
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing butuh npm >= 11.5.1
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Jaga-jaga: tag vX.Y.Z harus sama dengan versi di package.json
+      - name: Verify tag matches package.json version
+        if: github.ref_type == 'tag'
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::Tag v$TAG_VERSION tidak sama dengan versi package.json ($PKG_VERSION)"
+            exit 1
+          fi
+
+      # prepublishOnly otomatis menjalankan typecheck + build sebelum publish
+      - name: Publish to npm
+        run: npm publish

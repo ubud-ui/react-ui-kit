@@ -31,6 +31,7 @@
     "dev:playground": "vite --port 4200",
     "build:playground": "vite build --base=/react-ui-kit/ && cp dist-playground/index.html dist-playground/404.html",
     "preview:playground": "vite preview --port 4200",
+    "prepublishOnly": "npx tsc --noEmit && npm run build",
     "test": "echo \"No tests\""
   },
   "author": "Michael Reynald",
@@ -80,9 +81,7 @@
     "embla-carousel-wheel-gestures": "^8.1.0",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.546.0",
-    "react": ">=18",
     "react-day-picker": "^9.8.1",
-    "react-dom": ">=18",
     "react-hook-form": "^7.62.0",
     "react-json-pretty": "^2.2.0",
     "react-number-format": "^5.4.5",
