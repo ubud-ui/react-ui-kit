@@ -1,4 +1,14 @@
-import { CurrencyInput, Input, InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, Label, Textarea } from "@/components";
+import {
+  CurrencyInput,
+  Input,
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+  Label,
+  PasswordInput,
+  Textarea,
+} from "@/components";
 import { useState } from "react";
 import { Section } from "../../shared/section";
 import { CodeSnippet, UsageDocs } from "../../shared/usage-docs";
@@ -7,7 +17,7 @@ export const InputsSection = () => {
   const [currency, setCurrency] = useState<string>("1000000,25");
 
   return (
-    <Section id="inputs" title="Input & Textarea" description="Input, Label, Textarea, InputOTP, dan CurrencyInput.">
+    <Section id="inputs" title="Input & Textarea" description="Input, Label, Textarea, PasswordInput, InputOTP, dan CurrencyInput.">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="demo-input">Nama Lengkap</Label>
@@ -16,6 +26,16 @@ export const InputsSection = () => {
         <div className="flex flex-col gap-2">
           <Label>Nominal (CurrencyInput)</Label>
           <CurrencyInput value={currency} scale={2} onChange={(e) => setCurrency(e.target.value)} />
+        </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="demo-password">Password</Label>
+          <PasswordInput id="demo-password" placeholder="Masukkan password" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label>PasswordInput Disabled</Label>
+          <PasswordInput placeholder="Tidak bisa diisi" disabled />
         </div>
       </div>
       <div className="flex flex-col gap-2">
@@ -64,6 +84,16 @@ import { Input, Label, Textarea } from "@ubud-ui/react-ui-kit";
 </div>
 
 <Textarea placeholder="Tulis deskripsi..." rows={4} />
+`}
+        />
+        <CodeSnippet
+          title="PasswordInput"
+          code={`
+import { PasswordInput } from "@ubud-ui/react-ui-kit";
+
+// Toggle show/hide bawaan; forwardRef ke <input> — langsung
+// kompatibel dengan react-hook-form ({...field}) dan FormControl
+<PasswordInput placeholder="Masukkan password" value={password} onChange={(e) => setPassword(e.target.value)} />
 `}
         />
         <CodeSnippet

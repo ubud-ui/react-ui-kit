@@ -11,6 +11,7 @@ export * from "./date-picker";
 export * from "./error-response";
 export * from "./gradient-bg";
 export * from "./search-input";
+export * from "./password-input";
 export * from "./button";
 export * from "./content";
 export * from "./json-pretty";

@@ -1,11 +1,21 @@
 # Input & Textarea
 
-Field teks dasar: `Input`, `Label`, `Textarea`, plus input khusus `CurrencyInput` dan `InputOTP`.
+Field teks dasar: `Input`, `Label`, `Textarea`, plus input khusus `PasswordInput`, `CurrencyInput`, dan `InputOTP`.
 
 ## Import
 
 ```tsx
-import { CurrencyInput, Input, InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, Label, Textarea } from "@ubud-ui/react-ui-kit";
+import {
+  CurrencyInput,
+  Input,
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+  Label,
+  PasswordInput,
+  Textarea,
+} from "@ubud-ui/react-ui-kit";
 ```
 
 ## Input, Label & Textarea
@@ -23,6 +33,22 @@ Selalu pasangkan `Label` dengan `htmlFor` + `id`:
 // Disabled berlaku untuk semuanya
 <Input placeholder="Tidak bisa diisi" disabled />
 ```
+
+## PasswordInput
+
+Input password dengan tombol toggle show/hide bawaan (icon mata di sisi kanan):
+
+```tsx
+<div className="flex flex-col gap-2">
+  <Label htmlFor="password">Password</Label>
+  <PasswordInput id="password" placeholder="Masukkan password" value={password} onChange={(e) => setPassword(e.target.value)} />
+</div>
+```
+
+- `forwardRef` ke `<input>` — langsung kompatibel dengan react-hook-form (`{...field}` di dalam `FormControl`, lihat [Form Standar](./form.md)).
+- Menerima semua props `<input>` kecuali `type` (dikelola internal: `password` ⟷ `text`).
+- `containerClassName` untuk styling wrapper luar; `className` tetap diteruskan ke input-nya.
+- `disabled` ikut menonaktifkan tombol toggle.
 
 ## CurrencyInput
 

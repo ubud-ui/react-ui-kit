@@ -132,7 +132,7 @@ Setiap komponen punya dokumentasi markdown di folder [`docs/`](./docs) — beris
 
 | Docs                                 | Komponen                                                                        |
 | ------------------------------------ | ------------------------------------------------------------------------------- |
-| [Input](./docs/input.md)             | `Input`, `Label`, `Textarea`, `CurrencyInput`, `InputOTP`                       |
+| [Input](./docs/input.md)             | `Input`, `Label`, `Textarea`, `PasswordInput`, `CurrencyInput`, `InputOTP`      |
 | [Selection](./docs/selection.md)     | `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `Toggle`, `ToggleGroup` |
 | [Date Picker](./docs/date-picker.md) | `DatePicker`, `DateRangePicker`, `Calendar`                                     |
 | [Combobox](./docs/combobox.md)       | `Combobox` — searchable select, server-side search                              |
