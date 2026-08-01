@@ -29,3 +29,5 @@ _.sln
 .npmrc
 
 *.code-workspace
+
+release.txt
