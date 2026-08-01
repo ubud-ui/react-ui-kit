@@ -106,6 +106,29 @@ for override variables you can remap all colors in your project global.css or ma
 }
 ```
 
+### 4. Custom scrollbar (optional)
+
+The ui-kit ships a macOS-style scrollbar (thin, rounded thumb, transparent track, theme-aware colors) so scrollbars look the same on Windows, Linux, and macOS. It is **opt-in** — importing `styles.css` never overrides your app's native scrollbars by itself.
+
+Add the `custom-scrollbar` class to `<html>` or `<body>`; it applies to that element and all of its descendants:
+
+```html
+<body class="custom-scrollbar">
+  <div id="root"></div>
+</body>
+```
+
+```tsx
+// Next.js App Router — app/layout.tsx
+<html lang="en">
+  <body className="custom-scrollbar">{children}</body>
+</html>
+```
+
+- Put it on `<html>` if you also want the page-level (viewport) scrollbar styled.
+- Scoped usage works too: apply it to a single scroll container instead of the whole document.
+- To hide a scrollbar entirely (while keeping the scrolling), use the `no-scrollbar` utility — it still wins over `custom-scrollbar`.
+
 ## Usage Example
 
 ```tsx
@@ -134,13 +157,13 @@ Every component has markdown documentation in the [`docs/`](./docs) folder — i
 
 ### Form & Input
 
-| Docs                                 | Components                                                                      |
-| ------------------------------------ | ------------------------------------------------------------------------------- |
-| [Input](./docs/input.md)             | `Input`, `Label`, `Textarea`, `PasswordInput`, `CurrencyInput`, `InputOTP`      |
-| [Selection](./docs/selection.md)     | `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `Toggle`, `ToggleGroup` |
-| [Date Picker](./docs/date-picker.md) | `DatePicker`, `DateRangePicker`, `Calendar`                                     |
-| [Combobox](./docs/combobox.md)       | `Combobox` — searchable select, server-side search                              |
-| [Form Standard](./docs/form.md)      | `Form`, `FormField`, `FormSection` — standard form rules (RHF + zod)            |
+| Docs                                 | Components                                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| [Input](./docs/input.md)             | `Input`, `Label`, `Textarea`, `PasswordInput`, `CurrencyInput`, `InputOTP`, `GeotaggingInput` |
+| [Selection](./docs/selection.md)     | `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `Toggle`, `ToggleGroup`               |
+| [Date Picker](./docs/date-picker.md) | `DatePicker`, `DateRangePicker`, `Calendar`                                                   |
+| [Combobox](./docs/combobox.md)       | `Combobox` — searchable select, server-side search                                            |
+| [Form Standard](./docs/form.md)      | `Form`, `FormField`, `FormSection` — standard form rules (RHF + zod)                          |
 
 ### Data Display
 

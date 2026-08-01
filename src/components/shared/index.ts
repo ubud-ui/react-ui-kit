@@ -27,3 +27,4 @@ export * from "./storage";
 export * from "./chunk-storage";
 export * from "./theme-provider";
 export * from "./workflow-board";
+export * from "./geotagging-input";

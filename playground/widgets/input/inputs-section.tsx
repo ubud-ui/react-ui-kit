@@ -1,5 +1,6 @@
 import {
   CurrencyInput,
+  GeotaggingInput,
   Input,
   InputOTP,
   InputOTPGroup,
@@ -15,6 +16,12 @@ import { CodeSnippet, UsageDocs } from "../../shared/usage-docs";
 
 export const InputsSection = () => {
   const [currency, setCurrency] = useState<string>("1000000,25");
+
+  const [geoValue, setGeoValue] = useState<{ latitude: number | null; longitude: number | null }>({
+    latitude: null,
+    longitude: null,
+  });
+  const [geoAddress, setGeoAddress] = useState("");
 
   return (
     <Section id="inputs" title="Input & Textarea" description="Input, Label, Textarea, PasswordInput, InputOTP, dan CurrencyInput.">
@@ -72,6 +79,23 @@ export const InputsSection = () => {
         <Label>Textarea Disabled</Label>
         <Textarea placeholder="Tidak bisa diisi" disabled />
       </div>
+      <div className="flex flex-col gap-2">
+        <Label>Map Input</Label>
+        <GeotaggingInput
+          apiKey="AIzaSyC2gvM06GZqsLPdZz9s_Y4dKj0kFAamZpw"
+          value={geoValue}
+          onChange={(val) => {
+            console.log(val, "onchange");
+            setGeoValue(val);
+          }}
+          onAddressChange={(val) => {
+            console.log(val, "onAddressChange");
+            setGeoAddress(val);
+          }}
+        />
+        {geoAddress && <p className="text-sm text-muted-foreground mt-1">Address: {geoAddress}</p>}
+        <p className="text-xs text-muted-foreground mt-1">Value: {JSON.stringify(geoValue)}</p>
+      </div>
       <UsageDocs>
         <CodeSnippet
           title="Input, Label & Textarea"
@@ -126,6 +150,26 @@ import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@ubud-
     <InputOTPSlot index={5} />
   </InputOTPGroup>
 </InputOTP>
+`}
+        />
+        <CodeSnippet
+          title="Google Map Geotagging"
+          code={`
+import { GeotaggingInput } from "@ubud-ui/react-ui-kit";
+
+<div className="flex flex-col gap-2">
+  <Label>Map Input</Label>
+  <GeotaggingInput
+    apiKey="*****"
+    value={geoValue}
+    onChange={(val) => {
+      console.log(val, "onchange");
+    }}
+    onAddressChange={(val) => {
+      console.log(val, "onAddressChange");
+    }}
+  />
+</div>
 `}
         />
       </UsageDocs>

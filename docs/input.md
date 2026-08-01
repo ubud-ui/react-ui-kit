@@ -15,6 +15,7 @@ import {
   Label,
   PasswordInput,
   Textarea,
+  GeotaggingInput,
 } from "@ubud-ui/react-ui-kit";
 ```
 
@@ -81,3 +82,21 @@ const [amount, setAmount] = useState("1000000,25");
 ```
 
 The number of `InputOTPSlot`s (and their `index`) must match `maxLength`.
+
+## GeotaggingInput
+
+```tsx
+<div className="flex flex-col gap-2">
+  <Label>Map Input</Label>
+  <GeotaggingInput
+    apiKey="*****"
+    value={geoValue}
+    onChange={(val) => {
+      console.log(val, "onchange");
+    }}
+    onAddressChange={(val) => {
+      console.log(val, "onAddressChange");
+    }}
+  />
+</div>
+```

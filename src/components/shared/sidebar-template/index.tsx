@@ -340,7 +340,8 @@ const SidebarPanel = ({
 // Area konten: card putih rounded dengan topbar tetap (slot start/center/end)
 // dan trigger sidebar untuk mobile. Topbar berada DI LUAR scroll container
 // supaya scrollbar mulai tepat di bawah topbar — tidak menabrak/tertutup
-// header (penting sejak scrollbar custom selalu terlihat, bukan overlay).
+// header (penting saat class .custom-scrollbar aktif: scrollbar-nya selalu
+// terlihat, bukan overlay).
 const TemplateContent = ({
   children,
   topbarStart,
