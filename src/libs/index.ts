@@ -1,4 +1,5 @@
 export * from "./utils";
+export * from "./token";
 export * from "./hooks/use-mobile";
 export * from "./hooks/use-desktop";
 export * from "./hooks/use-desktop-extra-large";

@@ -5,6 +5,7 @@ import {
   ChunkStorageService,
   ChunkUploadProgress,
 } from "../types";
+import { resolveToken } from "@/libs/token";
 
 // Mengikuti config Resumable.js pada implementasi Angular:
 // chunkSize: 1 * 512 * 512, simultaneousUploads: 3
@@ -25,9 +26,7 @@ function getConfig(): ChunkStorageConfig {
 }
 
 function getAuthHeaders(config: ChunkStorageConfig): Record<string, string> {
-  const token = config.accessTokenKey
-    ? localStorage.getItem(config.accessTokenKey)
-    : localStorage.getItem("ubud.oauth_access_token");
+  const token = resolveToken(config.accessTokenKey || "ubud.oauth_access_token");
 
   return token
     ? { Accept: "application/json", Authorization: `Bearer ${token}` }

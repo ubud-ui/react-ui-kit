@@ -1,4 +1,5 @@
 import { StorageBucket, StorageConfig, StorageFile, StorageService } from "../types";
+import { resolveToken } from "@/libs/token";
 
 let globalStorageConfig: StorageConfig | null = null;
 
@@ -21,7 +22,7 @@ export function createStorageService(): StorageService {
       const formData = new FormData();
       formData.append("file", file);
 
-      const token = config.accessTokenKey ? localStorage.getItem(config.accessTokenKey) : localStorage.getItem("ubud.oauth_access_token");
+      const token = resolveToken(config.accessTokenKey || "ubud.oauth_access_token");
 
       const path = isAdmin
         ? `/v1/admin/buckets/${bucket}/files/upload`
@@ -53,7 +54,7 @@ export function createStorageService(): StorageService {
 
   function getFile(fileId: string): Promise<StorageFile> {
     return new Promise(async (resolve, reject) => {
-      const token = config.accessTokenKey ? localStorage.getItem(config.accessTokenKey) : localStorage.getItem("ubud.oauth_access_token");
+      const token = resolveToken(config.accessTokenKey || "ubud.oauth_access_token");
 
       const res = await fetch(`${config.endpoint}/v1/files/${fileId}`, {
         method: "GET",
@@ -82,7 +83,7 @@ export function createStorageService(): StorageService {
 
   function getFiles(fileIds: string[]): Promise<StorageFile[]> {
     return new Promise(async (resolve, reject) => {
-      const token = config.accessTokenKey ? localStorage.getItem(config.accessTokenKey) : localStorage.getItem("ubud.oauth_access_token");
+      const token = resolveToken(config.accessTokenKey || "ubud.oauth_access_token");
 
       const res = await fetch(`${config.endpoint}/v1/files/download-links`, {
         method: "POST",
