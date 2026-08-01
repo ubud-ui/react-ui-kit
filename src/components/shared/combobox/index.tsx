@@ -162,7 +162,7 @@ export const Combobox = ({
           <SearchInput
             value={keyword}
             className="sticky top-[1px] p-1 bg-popover"
-            inputClassName="bg-popover py-5 px-4 rounded-tr-lg rounded-br-lg"
+            inputClassName="bg-popover px-3 text-sm h-9 rounded-tr-lg rounded-br-lg"
             buttonClassName="hidden"
             onSearch={handleSearch}
             placeholder={searchPlaceholder || placeholder}
