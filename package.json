@@ -1,6 +1,6 @@
 {
   "name": "@ubud-ui/react-ui-kit",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Ubud UI React UI Kit — a reusable React component library built with Radix UI, TailwindCSS, and shadcn/ui",
   "keywords": [
     "react",
