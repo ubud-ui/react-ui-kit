@@ -57,17 +57,20 @@ const sheetVariants = cva(
 interface SheetContentProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>, VariantProps<typeof sheetVariants> {
   closeClassName?: string;
   closeIconClassName?: string;
+  enableOutsideInteraction?: boolean;
 }
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
-  ({ side = "right", className, children, closeClassName, closeIconClassName, ...props }, ref) => (
+  ({ side = "right", enableOutsideInteraction = false, className, children, closeClassName, closeIconClassName, ...props }, ref) => (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
         ref={ref}
         className={cn(sheetVariants({ side }), className, "no-scrollbar")}
         onInteractOutside={(e) => {
-          e.preventDefault();
+          if (!enableOutsideInteraction) {
+            e.preventDefault();
+          }
         }}
         {...props}
       >

@@ -13,6 +13,7 @@ import {
   type ColorTheme,
   type SidebarTemplateApp,
   type SidebarTemplateMenuItem,
+  GlobalSearch,
 } from "@/components";
 import {
   ArrowUpTrayIcon,
@@ -214,6 +215,7 @@ export default function App() {
           onLogout={() => alert("Logout diklik — di app nyata panggil auth logout")}
           apps={apps}
           topbarStart={<span className="text-sm font-medium text-gray-500 truncate">Playground / Semua Komponen</span>}
+          topbarCenter={<GlobalSearch groups={[]} onSearch={() => console.log("search")} />}
           topbarEnd={
             <>
               <Select value={colorTheme} onValueChange={(value) => setColorTheme(value as ColorTheme)}>

@@ -130,7 +130,7 @@ const MainRail = ({
   themeSwitcher?: ReactNode;
   userMenu?: ReactNode;
 }) => (
-  <div className="bg-body h-full w-[--sidebar-width-icon] shrink-0 flex flex-col">
+  <div className="bg-body h-screen w-[4.5rem] min-w-[4.5rem] shrink-0 flex flex-col">
     {/* TOP */}
     <div className="shrink-0 flex flex-col items-center justify-center mb-2 pt-5 bg-body z-20">
       {logo}
@@ -158,16 +158,13 @@ const MainRail = ({
           {menus.map((item) => (
             <Tooltip key={item.id}>
               <TooltipTrigger asChild>
-                <NavLink
-                  link={helpers.link}
-                  to={item.path}
-                  external={item.external}
-                  className="flex flex-col items-center gap-1 [&:hover_.icon-box]:bg-gray-200"
-                >
-                  <div className={cn("rounded-xl p-2 relative icon-box", helpers.isActive(item) ? "bg-gray-200" : "bg-transparent")}>
-                    {item.icon && <item.icon className="size-6 min-w-6" />}
-                  </div>
-                </NavLink>
+                <div className="[&:hover_.icon-box]:bg-gray-200">
+                  <NavLink link={helpers.link} to={item.path} external={item.external} className="flex flex-col items-center gap-1">
+                    <div className={cn("rounded-xl p-2 relative icon-box", helpers.isActive(item) ? "bg-gray-200" : "bg-transparent")}>
+                      {item.icon && <item.icon className="size-6 min-w-6" />}
+                    </div>
+                  </NavLink>
+                </div>
               </TooltipTrigger>
               <RailTooltip title={item.title} description={item.tooltip} />
             </Tooltip>
@@ -356,7 +353,7 @@ const TemplateContent = ({
   showTopbar?: boolean;
   contentClassName?: string;
 }>) => (
-  <div className="flex-1 min-w-0 pr-4 py-4 pl-4 md:pl-0 md:peer-data-[state=expanded]:pl-4 transition-[padding] duration-200 ease-linear overflow-hidden relative">
+  <div className="flex-1 min-w-0 pr-4 py-4 transition-[padding] duration-200 ease-linear overflow-hidden relative">
     <div
       className={cn(
         "flex w-full flex-col overflow-hidden bg-white rounded-xl border border-gray-200 h-[calc(100vh_-_32px)]",
@@ -366,12 +363,13 @@ const TemplateContent = ({
       {showTopbar && (
         <nav className="z-40 w-full shrink-0 transition-all">
           <div className="border-gray-200 bg-white transition-all border-b">
-            <div className="flex items-center justify-between gap-2 h-full px-3 sm:px-4 py-2 min-h-[52px]">
-              <div className="flex items-center gap-1 min-w-0">
-                <SidebarTrigger className="md:hidden" />
-                {topbarStart}
-              </div>
-              {topbarCenter && <div className="flex items-center gap-2 flex-1 justify-center min-w-0">{topbarCenter}</div>}
+            <div className="flex items-center justify-between gap-2 h-full px-3 sm:px-4 py-2 min-h-[52px] relative">
+              <div className="flex items-center gap-1 min-w-0">{topbarStart}</div>
+              {topbarCenter && (
+                <div className="md:absolute md:top-[50%] md:left-[50%] md:transform md:translate-x-[-50%] md:translate-y-[-50%] flex items-center gap-2 flex-1 justify-center min-w-0">
+                  {topbarCenter}
+                </div>
+              )}
               <div className="flex items-center gap-2">{topbarEnd}</div>
             </div>
           </div>
@@ -444,6 +442,18 @@ export const SidebarTemplate = ({
 
   return (
     <SidebarProvider open={isSidebarOpen} onOpenChange={setSidebarOpen} style={{ "--sidebar-width": sidebarWidth } as CSSProperties}>
+      <MainRail
+        logo={logoNode}
+        menus={railItems}
+        helpers={helpers}
+        labels={labels}
+        themeSwitcher={showThemeSwitcher ? <ThemeSwitcher control={theme} /> : undefined}
+        userMenu={
+          user || onLogout ? (
+            <SidebarUserMenu user={user} menuItems={userMenuItems} onLogout={onLogout} logoutLabel={labels.logout} />
+          ) : undefined
+        }
+      />
       <Sidebar collapsible="icon" variant="sidebar" className="bg-body border-r-0">
         <div className="flex items-start h-full bg-body">
           <MainRail
