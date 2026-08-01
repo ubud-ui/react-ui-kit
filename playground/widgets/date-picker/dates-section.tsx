@@ -1,16 +1,26 @@
-import { DatePicker, DateRangePicker } from "@/components";
+import { DatePicker, DateRangePicker, DateTimePicker } from "@/components";
 import { useState } from "react";
 import { Section } from "../../shared/section";
 import { CodeSnippet, UsageDocs } from "../../shared/usage-docs";
 
 export const DatesSection = () => {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selectedDateTime, setSelectedDateTime] = useState<Date | undefined>();
   const [selectedRange, setSelectedRange] = useState<any>();
 
   return (
-    <Section id="dates" title="Date Picker" description="DatePicker & DateRangePicker (popover + native, locale Indonesia).">
+    <Section
+      id="dates"
+      title="Date Picker"
+      description="DatePicker, DateTimePicker & DateRangePicker (popover + native, locale Indonesia). Time input DateTimePicker: ketik 2 digit auto-lanjut, ↑ ↓ untuk step, paste '14:30:00' langsung terisi."
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <DatePicker value={selectedDate} onSelect={(value) => setSelectedDate(value)} onClear={() => setSelectedDate(undefined)} />
+        <DateTimePicker
+          value={selectedDateTime}
+          onSelect={(value) => setSelectedDateTime(value)}
+          onClear={() => setSelectedDateTime(undefined)}
+        />
         <DateRangePicker value={selectedRange} onSelect={(value) => setSelectedRange(value)} onReset={() => setSelectedRange(undefined)} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -36,6 +46,27 @@ import { DatePicker } from "@ubud-ui/react-ui-kit";
 const [date, setDate] = useState<Date | undefined>();
 
 <DatePicker value={date} onSelect={setDate} onClear={() => setDate(undefined)} />
+`}
+        />
+        <CodeSnippet
+          title="DateTimePicker"
+          code={`
+import { DateTimePicker } from "@ubud-ui/react-ui-kit";
+
+const [dateTime, setDateTime] = useState<Date | undefined>();
+
+<DateTimePicker
+  value={dateTime}
+  onSelect={setDateTime}
+  onClear={() => setDateTime(undefined)}
+  dateFormat="PPP HH:mm:ss"   // date-fns format (default shown)
+  showSeconds                 // set false to hide the SS segment
+/>
+
+// Time input UX: type two digits to auto-advance (HH → MM → SS),
+// ArrowUp/ArrowDown to step values, ArrowLeft/Right to move between
+// segments, Backspace on empty segment goes back, "Now" sets current
+// date-time, and pasting "14:30:00" fills all segments at once.
 `}
         />
         <CodeSnippet

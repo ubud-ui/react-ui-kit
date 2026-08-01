@@ -12,18 +12,18 @@ type SearchInputProps = React.ComponentProps<"input"> & {
   buttonClassName?: string;
 };
 
-export const SearchInput = (props: SearchInputProps) => {
+export const SearchInput = ({ onSearch, appendChild, inputClassName, buttonClassName, className, ...inputProps }: SearchInputProps) => {
   const [inputValue, setInputValue] = useState<string | undefined>("");
 
   const handleSearch = () => {
-    if (props.onSearch) {
-      props.onSearch(inputValue || "");
+    if (onSearch) {
+      onSearch(inputValue || "");
     }
   };
 
   useEffect(() => {
-    setInputValue(props.value as string);
-  }, [setInputValue, props.value]);
+    setInputValue(inputProps.value as string);
+  }, [setInputValue, inputProps.value]);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -33,35 +33,35 @@ export const SearchInput = (props: SearchInputProps) => {
     return () => {
       clearTimeout(handler);
     };
-  }, [inputValue, props.value]);
+  }, [inputValue, inputProps.value]);
 
   const handleChange = (event: any) => {
     setInputValue(event.target.value);
   };
 
   const handleBlur = () => {
-    if (props.onBlur) {
-      props.onBlur();
+    if (inputProps.onBlur) {
+      inputProps.onBlur();
     }
   };
 
   const handleFocus = () => {
-    if (props.onFocus) {
-      props.onFocus();
+    if (inputProps.onFocus) {
+      inputProps.onFocus();
     }
   };
 
   return (
-    <div className={cn("inline-flex w-full relative", props.className)}>
-      {props.appendChild ? props.appendChild : null}
+    <div className={cn("inline-flex w-full relative", className)}>
+      {appendChild ? appendChild : null}
 
       <Input
+        {...inputProps}
         className={cn(
-          "rounded-tr-none rounded-br-none z-10 flex-1 " + (props.appendChild && " rounded-tl-none rounded-bl-none"),
-          props.className,
-          props.inputClassName,
+          "rounded-tr-none rounded-br-none z-10 flex-1 " + (appendChild && " rounded-tl-none rounded-bl-none"),
+          className,
+          inputClassName,
         )}
-        placeholder={props.placeholder}
         value={inputValue}
         onChange={handleChange}
         onFocus={handleFocus}
@@ -71,7 +71,7 @@ export const SearchInput = (props: SearchInputProps) => {
         onClick={handleSearch}
         variant="outline"
         size="icon"
-        className={cn("border-l-0 rounded-tl-none rounded-bl-none border-input", props.buttonClassName)}
+        className={cn("border-l-0 rounded-tl-none rounded-bl-none border-input", buttonClassName)}
       >
         <MagnifyingGlassIcon className="size-5" />
       </Button>

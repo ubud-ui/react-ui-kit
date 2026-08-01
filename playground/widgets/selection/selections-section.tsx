@@ -1,4 +1,5 @@
 import {
+  BigRadio,
   Checkbox,
   Label,
   RadioGroup,
@@ -20,6 +21,7 @@ import { CodeSnippet, UsageDocs } from "../../shared/usage-docs";
 
 export const SelectionsSection = () => {
   const [sliderValue, setSliderValue] = useState<number[]>([25, 75]);
+  const [workdays, setWorkdays] = useState("5");
 
   return (
     <Section id="selections" title="Select & Kontrol" description="Select, Checkbox, RadioGroup, Switch, Slider, Toggle.">
@@ -77,6 +79,18 @@ export const SelectionsSection = () => {
           <Slider defaultValue={[60]} min={0} max={100} disabled className="mt-2" />
         </div>
       </div>
+      <div>
+        <Label>BigRadio — card-style radio</Label>
+        <BigRadio
+          className="mt-2"
+          value={workdays}
+          onChange={setWorkdays}
+          options={[
+            { value: "5", label: "5 working days", description: "2 days off per week" },
+            { value: "6", label: "6 working days", description: "1 day off per week" },
+          ]}
+        />
+      </div>
       <UsageDocs>
         <CodeSnippet
           title="Select"
@@ -129,6 +143,25 @@ import { Slider, Toggle, ToggleGroup, ToggleGroupItem } from "@ubud-ui/react-ui-
   <ToggleGroupItem value="left">Kiri</ToggleGroupItem>
   <ToggleGroupItem value="center">Tengah</ToggleGroupItem>
 </ToggleGroup>
+`}
+        />
+        <CodeSnippet
+          title="BigRadio (card-style radio)"
+          code={`
+import { BigRadio } from "@ubud-ui/react-ui-kit";
+
+const [value, setValue] = useState("5");
+
+<BigRadio
+  value={value}
+  onChange={setValue}
+  columns={2}   // 1 | 2 | 3 | 4 — responsive grid
+  options={[
+    { value: "5", label: "5 working days", description: "2 days off per week" },
+    { value: "6", label: "6 working days", description: "1 day off per week" },
+    { value: "7", label: "7 working days", description: "No days off", disabled: true },
+  ]}
+/>
 `}
         />
       </UsageDocs>

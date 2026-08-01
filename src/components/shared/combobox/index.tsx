@@ -3,7 +3,7 @@ import { cn } from "@/libs/utils";
 import { XCircleIcon } from "@heroicons/react/24/outline";
 import { PopoverContentProps } from "@radix-ui/react-popover";
 import { CheckIcon, ChevronDown } from "lucide-react";
-import React, { MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { KeyboardEvent, MouseEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SearchInput } from "../search-input";
 
 export type ComboboxOption = { value: any; label: string };
@@ -51,9 +51,11 @@ export const Combobox = ({
 }: ComboboxProps) => {
   const [keyword, setKeyword] = useState("");
   const searchInputRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [searchInputWidth, setSearchInputWidth] = useState<number | undefined>();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState<ComboboxOption | null>(initialValue || null);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
 
   useEffect(() => {
     if (initialValue && initialValue.label) {
@@ -111,6 +113,57 @@ export const Combobox = ({
     }
   };
 
+  // ─── Keyboard navigation ──────────────────────────────────────────────────
+  // Flat navigation list: [create row?] + visible options.
+  const visibleOptions = useMemo(
+    () => options.filter((item) => (excludedOptions ? !excludedOptions.some((it) => it === item.value) : true)),
+    [options, excludedOptions],
+  );
+  const showCreateRow = !!customableSearch && !!keyword;
+  const navigationCount = (showCreateRow ? 1 : 0) + visibleOptions.length;
+
+  // Reset highlight whenever the list content changes.
+  useEffect(() => {
+    setHighlightedIndex(-1);
+  }, [options, keyword, open]);
+
+  // Keep the highlighted row visible while navigating with arrow keys.
+  useEffect(() => {
+    if (highlightedIndex < 0 || !listRef.current) return;
+    const el = listRef.current.querySelector<HTMLElement>(`[data-nav-index="${highlightedIndex}"]`);
+    el?.scrollIntoView({ block: "nearest" });
+  }, [highlightedIndex]);
+
+  const activateHighlighted = () => {
+    if (showCreateRow && highlightedIndex === 0) {
+      handleChangePrimitive(keyword);
+      return;
+    }
+    const option = visibleOptions[highlightedIndex - (showCreateRow ? 1 : 0)];
+    if (option) handleChange(option);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        setHighlightedIndex((prev) => (navigationCount ? (prev + 1) % navigationCount : -1));
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        setHighlightedIndex((prev) => (navigationCount ? (prev - 1 + navigationCount) % navigationCount : -1));
+        break;
+      case "Enter":
+        event.preventDefault();
+        if (highlightedIndex >= 0) {
+          activateHighlighted();
+        } else if (customableSearch && keyword) {
+          handleChangePrimitive(keyword);
+        }
+        break;
+    }
+  };
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -165,37 +218,48 @@ export const Combobox = ({
             inputClassName="bg-popover px-3 text-sm h-9 rounded-tr-lg rounded-br-lg"
             buttonClassName="hidden"
             onSearch={handleSearch}
+            onKeyDown={handleKeyDown}
+            autoFocus
             placeholder={searchPlaceholder || placeholder}
           />
         )}
-        {customableSearch && keyword ? (
-          <div className="sticky top-12 bg-popover p-1">
+        <div ref={listRef} className="max-h-[300px] overflow-y-auto p-1">
+          {showCreateRow && (
             <a
+              data-nav-index={0}
               onClick={() => handleChangePrimitive(keyword)}
-              className="cursor-pointer flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"
+              onMouseEnter={() => setHighlightedIndex(0)}
+              className={cn(
+                "cursor-pointer flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm",
+                highlightedIndex === 0 ? "bg-accent text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground",
+              )}
             >
               {customableSearchPlaceholder} <strong>{keyword}</strong>
             </a>
-          </div>
-        ) : null}
-        {options?.length > 0 ? (
-          <div className="flex flex-col overflow-hidden p-1">
-            {options
-              .filter((item) => (excludedOptions ? !excludedOptions.some((it) => it === item.value) : true))
-              .map((option) => (
-                <a
-                  key={option.value}
-                  onClick={() => handleChange(option)}
-                  className="cursor-pointer flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"
-                >
-                  <span className="flex-1">{option.label}</span>
-                  <CheckIcon className={cn("ml-2 size-4 min-w-4", value?.value === option.value ? "opacity-100" : "opacity-0")} />
-                </a>
-              ))}
-          </div>
-        ) : (
-          <div className="flex items-center justify-center text-center text-sm text-muted-foreground py-6 px-4">{fallbackText}</div>
-        )}
+          )}
+          {visibleOptions.length > 0
+            ? visibleOptions.map((option, index) => {
+                const navIndex = index + (showCreateRow ? 1 : 0);
+                return (
+                  <a
+                    key={option.value}
+                    data-nav-index={navIndex}
+                    onClick={() => handleChange(option)}
+                    onMouseEnter={() => setHighlightedIndex(navIndex)}
+                    className={cn(
+                      "cursor-pointer flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-sm",
+                      highlightedIndex === navIndex ? "bg-accent text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground",
+                    )}
+                  >
+                    <span className="flex-1">{option.label}</span>
+                    <CheckIcon className={cn("ml-2 size-4 min-w-4", value?.value === option.value ? "opacity-100" : "opacity-0")} />
+                  </a>
+                );
+              })
+            : !showCreateRow && (
+                <div className="flex items-center justify-center text-center text-sm text-muted-foreground py-6 px-4">{fallbackText}</div>
+              )}
+        </div>
       </PopoverContent>
     </Popover>
   );

@@ -35,6 +35,7 @@ import {
   Squares2X2Icon,
   SwatchIcon,
   TableCellsIcon,
+  TagIcon,
   UserCircleIcon,
   ViewColumnsIcon,
   WindowIcon,
@@ -78,6 +79,14 @@ const menus: SidebarTemplateMenuItem[] = [
   { id: "selections", title: "Select & Kontrol", icon: ListBulletIcon, path: "#selections", section: "Form & Input" },
   { id: "dates", title: "Date Picker", icon: CalendarDaysIcon, path: "#dates", section: "Form & Input" },
   { id: "combobox", title: "Combobox", icon: SwatchIcon, path: "#combobox", section: "Form & Input" },
+  {
+    id: "multi-combobox",
+    title: "Multi Combobox",
+    tooltip: "Multi-select chips, create from keyword, free-input",
+    icon: TagIcon,
+    path: "#multi-combobox",
+    section: "Form & Input",
+  },
   {
     id: "form",
     title: "Form Standar",

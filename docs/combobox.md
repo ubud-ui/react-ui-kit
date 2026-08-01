@@ -42,6 +42,15 @@ const [options, setOptions] = useState(allOptions);
 | `onSearch`                    | Keyword callback — run your own filter/fetch, then update `options`   |
 | `prependIcon` / `appendIcon`  | Icon on the left/right of the trigger (ReactNode)                     |
 
+## Keyboard support
+
+| Key       | Behavior                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `↑` / `↓` | Move highlight through the option list (incl. the "create" row)                            |
+| `Enter`   | Select the highlighted option, or add the typed keyword when `customableSearch` is enabled |
+
+The search input is auto-focused when the dropdown opens, so you can type and navigate immediately.
+
 ## Server-side search pattern
 
 For API-backed search, enable `customableSearch` and fetch inside `onSearch` (debouncing is recommended), then update the `options` state from the result. Combobox never fetches on its own.

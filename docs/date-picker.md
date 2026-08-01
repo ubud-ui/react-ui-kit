@@ -1,11 +1,11 @@
 # Date Picker
 
-`DatePicker` (single date) and `DateRangePicker` (date range) with Indonesian locale. Either a calendar popover or a native browser input.
+`DatePicker` (single date), `DateTimePicker` (date + time), and `DateRangePicker` (date range) with Indonesian locale. Either a calendar popover or a native browser input.
 
 ## Import
 
 ```tsx
-import { DatePicker, DateRangePicker } from "@ubud-ui/react-ui-kit";
+import { DatePicker, DateTimePicker, DateRangePicker } from "@ubud-ui/react-ui-kit";
 ```
 
 ## DatePicker
@@ -15,6 +15,48 @@ const [date, setDate] = useState<Date | undefined>();
 
 <DatePicker value={date} onSelect={setDate} onClear={() => setDate(undefined)} />;
 ```
+
+## DateTimePicker
+
+Calendar + segmented time input (HH : MM : SS) in one popover. Selecting a date preserves the already-entered time, and vice versa.
+
+```tsx
+const [dateTime, setDateTime] = useState<Date | undefined>();
+
+<DateTimePicker
+  value={dateTime}
+  onSelect={setDateTime}
+  onClear={() => setDateTime(undefined)}
+  dateFormat="PPP HH:mm:ss" // date-fns format (default shown)
+  showSeconds // set false to hide the SS segment
+/>;
+```
+
+### Time input UX
+
+The time field is a segmented input instead of the native `<input type="time">`:
+
+| Action                          | Behavior                                    |
+| ------------------------------- | ------------------------------------------- |
+| Type two digits                 | Commits the value and jumps to next segment |
+| `↑` / `↓`                       | Step the focused segment up/down (wraps)    |
+| `←` / `→`                       | Move between segments                       |
+| `Backspace` on an empty segment | Moves back to the previous segment          |
+| Paste `"14:30:00"`              | Fills all segments at once                  |
+| **Now** button                  | Sets the current date-time                  |
+
+### Main props
+
+| Prop          | Description                                                           |
+| ------------- | --------------------------------------------------------------------- |
+| `value`       | Currently selected date-time                                          |
+| `onSelect`    | Called with the updated `Date` (or `undefined` on clear)              |
+| `onClear`     | Called when the clear (X) button is pressed                           |
+| `dateFormat`  | date-fns format string for the trigger label (default `PPP HH:mm:ss`) |
+| `placeholder` | Trigger label when empty                                              |
+| `disabled`    | Disabled dates on the calendar (react-day-picker `Matcher`)           |
+| `showSeconds` | Shows the seconds segment (default `true`)                            |
+| `buttonProps` | Extra props for the trigger button                                    |
 
 ## DateRangePicker
 

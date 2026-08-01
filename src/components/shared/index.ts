@@ -20,6 +20,8 @@ export * from "./spinner";
 export * from "./skeleton-loader";
 export { Pagination as SharedPagination } from "./pagination";
 export * from "./combobox";
+export * from "./multi-combobox";
+export * from "./big-radio";
 export * from "./confirmation-dialog";
 export * from "./floating-sheet";
 export * from "./form-section";
