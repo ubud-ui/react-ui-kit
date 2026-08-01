@@ -182,8 +182,9 @@ type DateTimePickerProps = {
   dateFormat?: string;
   placeholder?: string;
   onClear?: () => void;
+  disabled?: boolean;
   /** Dates disabled on the calendar (react-day-picker Matcher). */
-  disabled?: Matcher | Matcher[] | undefined;
+  disabledCalendar?: Matcher | Matcher[] | undefined;
   /** Show the seconds segment (default true). */
   showSeconds?: boolean;
   buttonProps?: ButtonProps;
@@ -196,6 +197,7 @@ export const DateTimePicker = ({
   placeholder = "Pick date & time",
   onClear,
   disabled,
+  disabledCalendar,
   showSeconds = true,
   buttonProps,
 }: DateTimePickerProps) => {
@@ -245,6 +247,7 @@ export const DateTimePicker = ({
         <Button
           variant="outline"
           data-empty={!date}
+          disabled={disabled}
           {...(buttonProps || {})}
           className={cn(
             "h-9 w-full cursor-pointer justify-between gap-2 border-input bg-transparent px-3 text-left text-sm font-normal shadow-sm hover:bg-transparent hover:text-foreground focus-visible:ring-1 focus-visible:ring-primary disabled:bg-muted disabled:text-muted-foreground data-[empty=true]:text-muted-foreground",
@@ -273,7 +276,7 @@ export const DateTimePicker = ({
         <div className="flex flex-col">
           <Calendar
             mode="single"
-            disabled={disabled}
+            disabled={disabledCalendar}
             selected={date}
             defaultMonth={date ?? new Date()}
             captionLayout="dropdown"

@@ -3,7 +3,7 @@ import { Button, Calendar, Popover, PopoverContent, PopoverTrigger } from "@/com
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import { MouseEvent, useEffect, useState } from "react";
-import { DateRange } from "react-day-picker";
+import { DateRange, Matcher } from "react-day-picker";
 import { cn } from "@/libs";
 
 type DateRangePickerProps = {
@@ -20,6 +20,7 @@ type DateRangePickerProps = {
   wrapperClassNames?: string;
   calendarClassNames?: string;
   buttonClassNames?: string;
+  disabledCalendar?: Matcher | Matcher[] | undefined;
 };
 
 export const DateRangePicker = ({
@@ -36,6 +37,7 @@ export const DateRangePicker = ({
   wrapperClassNames,
   calendarClassNames,
   buttonClassNames,
+  disabledCalendar,
 }: DateRangePickerProps) => {
   const [open, setOpen] = useState(false);
   const [dateRange, setDateRange] = useState<DateRange>();
@@ -131,6 +133,7 @@ export const DateRangePicker = ({
           selected={dateRange}
           captionLayout="dropdown"
           onSelect={handleSelect}
+          disabled={disabledCalendar}
         />
         <div className="py-4 flex flex-col gap-2">
           <Button className="w-full" disabled={!dateRange} onClick={handleSubmit}>
@@ -182,6 +185,7 @@ export const DateRangePicker = ({
           selected={dateRange}
           captionLayout="dropdown"
           onSelect={handleSelect}
+          disabled={disabledCalendar}
         />
         <div className="px-4 pb-4 flex flex-col gap-2">
           <Button className="w-full" disabled={!dateRange} onClick={handleSubmit}>

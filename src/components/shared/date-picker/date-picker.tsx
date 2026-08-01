@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { MouseEvent, useEffect, useState } from "react";
 import { id } from "date-fns/locale";
 import { cn } from "@/libs";
+import { Matcher } from "react-day-picker";
 
 type DatePickerProps = {
   type?: "native" | "popover";
@@ -16,6 +17,7 @@ type DatePickerProps = {
   wrapperClassNames?: string;
   calendarClassNames?: string;
   buttonClassNames?: string;
+  disabledCalendar?: Matcher | Matcher[] | undefined;
 };
 
 export const DatePicker = ({
@@ -29,6 +31,7 @@ export const DatePicker = ({
   wrapperClassNames,
   calendarClassNames,
   buttonClassNames,
+  disabledCalendar,
 }: DatePickerProps) => {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState<Date>();
@@ -69,6 +72,7 @@ export const DatePicker = ({
           selected={date}
           captionLayout="dropdown"
           onSelect={handleSelect}
+          disabled={disabledCalendar}
         />
       </div>
     );
@@ -110,6 +114,7 @@ export const DatePicker = ({
           selected={date}
           captionLayout="dropdown"
           onSelect={handleSelect}
+          disabled={disabledCalendar}
         />
       </PopoverContent>
     </Popover>
