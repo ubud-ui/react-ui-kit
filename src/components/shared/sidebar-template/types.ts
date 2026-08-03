@@ -52,6 +52,11 @@ export type SidebarTemplateApp = {
   logoSrc?: string;
   /** URL absolut app lain; item non-current tanpa url disembunyikan. */
   url?: string;
+  /**
+   * Navigasi internal SPA (mis. pindah app dalam satu aplikasi multi-module).
+   * Diprioritaskan di atas `url`; dirender lewat komponen `link` consumer.
+   */
+  onClick?: () => void;
   isCurrent?: boolean;
 };
 

@@ -24,10 +24,11 @@ const AppLogo = ({ item }: { item: SidebarTemplateApp }) => (
 /**
  * App switcher di bagian bawah panel sidebar — popup agar footprint tetap
  * kecil saat daftar aplikasi bertambah. Daftar aplikasi sepenuhnya dari props
- * consumer; app eksternal dibuka di tab baru.
+ * consumer; item dengan `onClick` menavigasi internal (SPA), item dengan
+ * `url` dibuka sebagai app eksternal di tab baru.
  */
 export const AppSwitcher = ({ apps, label = "Aplikasi" }: { apps: SidebarTemplateApp[]; label?: string }) => {
-  const items = apps.filter((item) => item.isCurrent || item.url);
+  const items = apps.filter((item) => item.isCurrent || item.url || item.onClick);
   const currentApp = items.find((item) => item.isCurrent);
   const otherApps = items.filter((item) => !item.isCurrent);
 
@@ -56,18 +57,30 @@ export const AppSwitcher = ({ apps, label = "Aplikasi" }: { apps: SidebarTemplat
           <CheckIcon className="size-4 shrink-0 text-primary-600" />
         </DropdownMenuItem>
         {otherApps.length > 0 && <DropdownMenuSeparator />}
-        {otherApps.map((item) => (
-          <DropdownMenuItem key={item.id} asChild className="cursor-pointer gap-3">
-            <a href={item.url} target="_blank" rel="noopener noreferrer">
+        {otherApps.map((item) =>
+          item.onClick ? (
+            // Internal app: navigasi SPA via callback consumer.
+            <DropdownMenuItem key={item.id} className="cursor-pointer gap-3" onClick={item.onClick}>
               <AppLogo item={item} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-gray-900">{item.name}</p>
                 <p className="truncate text-xs text-muted-foreground">{item.description}</p>
               </div>
-              <ArrowTopRightOnSquareIcon className="size-4 shrink-0 text-gray-300" />
-            </a>
-          </DropdownMenuItem>
-        ))}
+            </DropdownMenuItem>
+          ) : (
+            // External app: buka di tab baru.
+            <DropdownMenuItem key={item.id} asChild className="cursor-pointer gap-3">
+              <a href={item.url} target="_blank" rel="noopener noreferrer">
+                <AppLogo item={item} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-gray-900">{item.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{item.description}</p>
+                </div>
+                <ArrowTopRightOnSquareIcon className="size-4 shrink-0 text-gray-300" />
+              </a>
+            </DropdownMenuItem>
+          ),
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
