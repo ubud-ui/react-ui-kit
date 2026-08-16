@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, useCallback } from "react";
-import { Input } from "@/components/shadcn";
+import { Fragment, useEffect, useRef, useState, useCallback } from "react";
+import { Input, Alert } from "@/components/shadcn";
 import { cn } from "@/libs/utils";
 import { useGoogleMapsLoader } from "./use-google-maps-loader";
 
@@ -87,6 +87,12 @@ export function GeotaggingInput(props: GeotaggingInputProps) {
   const [localLat, setLocalLat] = useState<string>(value?.latitude != null ? String(value.latitude) : "");
   const [localLng, setLocalLng] = useState<string>(value?.longitude != null ? String(value.longitude) : "");
 
+  // Set when the map itself fails to initialize (e.g. Maps API errors that gm_authFailure doesn't cover)
+  const [mapInitError, setMapInitError] = useState(false);
+
+  // Any Maps failure (script load, auth/billing, or init) switches the component to manual input mode
+  const hasMapsError = Boolean(loadError) || mapInitError;
+
   // =========================================================
   // REVERSE GEOCODE
   // =========================================================
@@ -125,20 +131,28 @@ export function GeotaggingInput(props: GeotaggingInputProps) {
 
     const center = value?.latitude != null && value?.longitude != null ? { lat: value.latitude, lng: value.longitude } : defaultCenter;
 
-    const map = new window.google.maps.Map(mapContainerRef.current, {
-      center,
-      zoom: defaultZoom,
-      restriction: {
-        latLngBounds: INDONESIA_BOUNDS,
-        strictBounds: false,
-      },
-    });
+    let map: any;
+    let marker: any;
+    try {
+      map = new window.google.maps.Map(mapContainerRef.current, {
+        center,
+        zoom: defaultZoom,
+        restriction: {
+          latLngBounds: INDONESIA_BOUNDS,
+          strictBounds: false,
+        },
+      });
 
-    const marker = new window.google.maps.Marker({
-      position: center,
-      map,
-      draggable: !disabled,
-    });
+      marker = new window.google.maps.Marker({
+        position: center,
+        map,
+        draggable: !disabled,
+      });
+    } catch {
+      // Maps API unusable (invalid key / billing error) — fall back to manual inputs
+      setMapInitError(true);
+      return;
+    }
 
     // Marker drag
     marker.addListener("dragend", () => {
@@ -264,33 +278,91 @@ export function GeotaggingInput(props: GeotaggingInputProps) {
   // =========================================================
   // RENDER
   // =========================================================
+  const parsedLat = parseFloat(localLat);
+  const parsedLng = parseFloat(localLng);
+  const hasValidCoords =
+    !isNaN(parsedLat) && !isNaN(parsedLng) && parsedLat >= -90 && parsedLat <= 90 && parsedLng >= -180 && parsedLng <= 180;
+
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      {/* Search Input */}
-      <Input ref={searchInputRef} type="text" placeholder={placeholder} disabled={disabled || !isLoaded} className="w-full" />
+      {!hasMapsError ? (
+        // Keyed fragments force a full remount on mode switch — otherwise React
+        // reuses the map container div (with Google's injected tiles/dialog)
+        // as the manual input grid and the map covers the inputs.
+        <Fragment key="maps-mode">
+          {/* Search Input */}
+          <Input ref={searchInputRef} type="text" placeholder={placeholder} disabled={disabled || !isLoaded} className="w-full" />
 
-      {/* Map Container */}
-      <div ref={mapContainerRef} className="w-full rounded-md border border-border" style={{ height: `${mapHeight}px` }} />
+          {/* Map Container */}
+          <div ref={mapContainerRef} className="w-full rounded-md border border-border" style={{ height: `${mapHeight}px` }} />
 
-      {/* Helper text */}
-      <p className="text-xs text-muted-foreground">Klik pada peta atau cari lokasi untuk memilih titik koordinat</p>
+          {/* Helper text */}
+          <p className="text-xs text-muted-foreground">Klik pada peta atau cari lokasi untuk memilih titik koordinat</p>
+        </Fragment>
+      ) : (
+        <Fragment key="manual-mode">
+          {/* Error State */}
+          <p className="text-sm text-destructive">Gagal memuat Google Maps. Silakan isi koordinat secara manual di bawah ini.</p>
 
-      {/* Coordinate Inputs */}
-      {/* <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Latitude</label>
-          <Input type="number" step="any" placeholder="Latitude" value={localLat} onChange={handleLatChange} disabled={disabled} />
-          <span className="text-xs text-muted-foreground">Nilai antara -90 dan 90</span>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Longitude</label>
-          <Input type="number" step="any" placeholder="Longitude" value={localLng} onChange={handleLNGChange} disabled={disabled} />
-          <span className="text-xs text-muted-foreground">Nilai antara -180 dan 180</span>
-        </div>
-      </div> */}
+          {/* Manual coordinate inputs (fallback when Google Maps is unavailable) */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <label className="text-sm font-medium">Latitude</label>
+              <Input type="number" step="any" placeholder="Latitude" value={localLat} onChange={handleLatChange} disabled={disabled} />
+              <span className="text-xs text-muted-foreground">Posisi utara–selatan, nilai antara -90 dan 90 (contoh: -6.2088)</span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-sm font-medium">Longitude</label>
+              <Input type="number" step="any" placeholder="Longitude" value={localLng} onChange={handleLNGChange} disabled={disabled} />
+              <span className="text-xs text-muted-foreground">Posisi timur–barat, nilai antara -180 dan 180 (contoh: 106.8456)</span>
+            </div>
+          </div>
 
-      {/* Error State */}
-      {loadError && <p className="text-sm text-destructive">Gagal memuat Google Maps. Periksa API key Anda.</p>}
+          {/* Preview link — only shown once both coordinates are valid */}
+          {hasValidCoords && (
+            <a
+              href={`https://www.google.com/maps?q=${parsedLat},${parsedLng}`}
+              target="_blank"
+              rel="noreferrer"
+              className="w-fit text-sm font-medium underline"
+            >
+              Lihat preview lokasi di Google Maps
+            </a>
+          )}
+
+          {/* Guidance on how to obtain coordinates manually from Google Maps */}
+          <Alert
+            variant="info"
+            title="Cara mendapatkan koordinat lokasi Anda"
+            className="text-sm"
+            description={
+              <div className="space-y-2 text-xs">
+                <ol className="ml-4 list-decimal space-y-1">
+                  <li>
+                    Buka{" "}
+                    <a href="https://www.google.com/maps" target="_blank" rel="noreferrer" className="font-medium underline">
+                      Google Maps
+                    </a>{" "}
+                    lalu cari lokasi yang Anda maksud.
+                  </li>
+                  <li>Klik kanan pada titik lokasi di peta, lalu pilih opsi pertama — koordinat akan otomatis tersalin.</li>
+                  <li>
+                    Koordinat berformat <span className="font-mono">-6.2088, 106.8456</span>: angka pertama adalah Latitude, angka kedua
+                    adalah Longitude.
+                  </li>
+                </ol>
+                <p>
+                  Pelajari lebih lanjut di{" "}
+                  <a href="https://support.google.com/maps/answer/18539" target="_blank" rel="noreferrer" className="font-medium underline">
+                    artikel bantuan Google Maps
+                  </a>
+                  .
+                </p>
+              </div>
+            }
+          />
+        </Fragment>
+      )}
     </div>
   );
 }

@@ -4,13 +4,62 @@ import { useCallback, useEffect, useRef, useState } from "react";
 declare global {
   interface Window {
     google?: any;
+    /** Called by Google when the Maps JS API loads but cannot be used (invalid API key, unauthorized domain, billing not enabled) */
+    gm_authFailure?: () => void;
   }
+}
+
+// Module-level pub/sub for Google's auth failure callback. Assigned at bundle
+// evaluation time — as early as possible, before the Maps script can load.
+const authFailureListeners = new Set<() => void>();
+if (typeof window !== "undefined") {
+  window.gm_authFailure = () => {
+    authFailureListeners.forEach((listener) => listener());
+  };
 }
 
 export function useGoogleMapsLoader(apiKey: string) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [loadError, setLoadError] = useState<Error | null>(null);
   const resolveRef = useRef<(() => void) | null>(null);
+
+  const reportAuthFailure = useCallback(() => {
+    setLoadError(new Error("Google Maps API authentication failed (invalid API key or billing not enabled)"));
+    setIsLoaded(false);
+  }, []);
+
+  // The script can load successfully yet still be unusable (e.g. billing not
+  // enabled). Google reports this via the global gm_authFailure callback.
+  useEffect(() => {
+    authFailureListeners.add(reportAuthFailure);
+    return () => {
+      authFailureListeners.delete(reportAuthFailure);
+    };
+  }, [reportAuthFailure]);
+
+  // Belt & braces: auth failure can happen before we subscribe (script cached
+  // from a previous visit / HMR). Probe a geocode request after load and treat
+  // a denied status as a fatal Maps error too.
+  useEffect(() => {
+    if (!isLoaded || loadError || !window.google?.maps?.Geocoder) return;
+
+    let cancelled = false;
+    try {
+      const geocoder = new window.google.maps.Geocoder();
+      geocoder.geocode({ location: { lat: -6.2088, lng: 106.8456 } }, (_results: any, status: string) => {
+        if (cancelled) return;
+        if (status === "REQUEST_DENIED" || status === "OVER_QUERY_LIMIT") {
+          reportAuthFailure();
+        }
+      });
+    } catch {
+      // Probe construction failed — map init try/catch covers hard failures
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoaded, loadError, reportAuthFailure]);
 
   const loadScript = useCallback(() => {
     // Already loaded
