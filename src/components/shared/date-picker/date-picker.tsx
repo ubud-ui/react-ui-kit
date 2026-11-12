@@ -18,6 +18,17 @@ type DatePickerProps = {
   calendarClassNames?: string;
   buttonClassNames?: string;
   disabledCalendar?: Matcher | Matcher[] | undefined;
+  /**
+   * Lower bound for the calendar navigation and the year dropdown. Defaults to
+   * react-day-picker's own range (100 years back) when omitted.
+   */
+  startMonth?: Date;
+  /**
+   * Upper bound for the calendar navigation and the year dropdown. Without it
+   * react-day-picker caps the year list at the current year, so future dates
+   * (e.g. a permit expiry) can't be picked. Pass a date to open it up.
+   */
+  endMonth?: Date;
 };
 
 export const DatePicker = ({
@@ -32,6 +43,8 @@ export const DatePicker = ({
   calendarClassNames,
   buttonClassNames,
   disabledCalendar,
+  startMonth,
+  endMonth,
 }: DatePickerProps) => {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState<Date>();
@@ -73,6 +86,8 @@ export const DatePicker = ({
           captionLayout="dropdown"
           onSelect={handleSelect}
           disabled={disabledCalendar}
+          startMonth={startMonth}
+          endMonth={endMonth}
         />
       </div>
     );
@@ -115,6 +130,8 @@ export const DatePicker = ({
           captionLayout="dropdown"
           onSelect={handleSelect}
           disabled={disabledCalendar}
+          startMonth={startMonth}
+          endMonth={endMonth}
         />
       </PopoverContent>
     </Popover>
