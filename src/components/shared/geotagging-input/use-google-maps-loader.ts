@@ -18,10 +18,13 @@ if (typeof window !== "undefined") {
   };
 }
 
-export function useGoogleMapsLoader(apiKey: string) {
+export function useGoogleMapsLoader(apiKey?: string) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [loadError, setLoadError] = useState<Error | null>(null);
   const resolveRef = useRef<(() => void) | null>(null);
+  // apiKey dikosongkan → jangan pernah sentuh state: komponen sudah pindah ke
+  // mode OSM dan flagged error palsu akan menutupi peta yang sebenarnya sehat.
+  const hasApiKey = Boolean(apiKey && apiKey.trim());
 
   const reportAuthFailure = useCallback(() => {
     setLoadError(new Error("Google Maps API authentication failed (invalid API key or billing not enabled)"));
@@ -30,12 +33,14 @@ export function useGoogleMapsLoader(apiKey: string) {
 
   // The script can load successfully yet still be unusable (e.g. billing not
   // enabled). Google reports this via the global gm_authFailure callback.
+  // Hanya relevan bila key diisi — tanpa key kita tidak pernah memuat Maps.
   useEffect(() => {
+    if (!hasApiKey) return;
     authFailureListeners.add(reportAuthFailure);
     return () => {
       authFailureListeners.delete(reportAuthFailure);
     };
-  }, [reportAuthFailure]);
+  }, [hasApiKey, reportAuthFailure]);
 
   // Belt & braces: auth failure can happen before we subscribe (script cached
   // from a previous visit / HMR). Probe a geocode request after load and treat
@@ -62,6 +67,8 @@ export function useGoogleMapsLoader(apiKey: string) {
   }, [isLoaded, loadError, reportAuthFailure]);
 
   const loadScript = useCallback(() => {
+    if (!hasApiKey) return Promise.resolve();
+
     // Already loaded
     if (window.google?.maps) {
       setIsLoaded(true);
@@ -104,11 +111,12 @@ export function useGoogleMapsLoader(apiKey: string) {
       };
       document.head.appendChild(script);
     });
-  }, [apiKey]);
+  }, [apiKey, hasApiKey]);
 
   useEffect(() => {
+    if (!hasApiKey) return;
     loadScript();
-  }, [loadScript]);
+  }, [hasApiKey, loadScript]);
 
   return { isLoaded, loadError };
 }

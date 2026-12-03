@@ -23,6 +23,17 @@ export const InputsSection = () => {
   });
   const [geoAddress, setGeoAddress] = useState("");
 
+  const [osmValue, setOsmValue] = useState<{ latitude: number | null; longitude: number | null }>({
+    latitude: null,
+    longitude: null,
+  });
+  const [osmAddress, setOsmAddress] = useState("");
+
+  const [brokenValue, setBrokenValue] = useState<{ latitude: number | null; longitude: number | null }>({
+    latitude: null,
+    longitude: null,
+  });
+
   return (
     <Section id="inputs" title="Input & Textarea" description="Input, Label, Textarea, PasswordInput, InputOTP, dan CurrencyInput.">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -96,6 +107,38 @@ export const InputsSection = () => {
         {geoAddress && <p className="text-sm text-muted-foreground mt-1">Address: {geoAddress}</p>}
         <p className="text-xs text-muted-foreground mt-1">Value: {JSON.stringify(geoValue)}</p>
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <Label>Map Input — mode OSM (tanpa API key)</Label>
+          <GeotaggingInput
+            value={osmValue}
+            onChange={(val) => {
+              console.log(val, "onchange osm");
+              setOsmValue(val);
+            }}
+            onAddressChange={(val) => {
+              console.log(val, "onAddressChange osm");
+              setOsmAddress(val);
+            }}
+          />
+          {osmAddress && <p className="text-sm text-muted-foreground mt-1">Address: {osmAddress}</p>}
+          <p className="text-xs text-muted-foreground mt-1">Value: {JSON.stringify(osmValue)}</p>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label>Map Input — API key tidak valid (fallback otomatis)</Label>
+          <GeotaggingInput
+            apiKey="AIzaSyBRNcdwuZKrPyg50YVoIo402-tNA2JOcHw"
+            value={brokenValue}
+            onChange={(val) => {
+              console.log(val, "onchange broken");
+              setBrokenValue(val);
+            }}
+            onAddressChange={(val) => console.log(val, "onAddressChange broken")}
+            enableOsmFallback
+          />
+          <p className="text-xs text-muted-foreground mt-1">Value: {JSON.stringify(brokenValue)}</p>
+        </div>
+      </div>
       <UsageDocs>
         <CodeSnippet
           title="Input, Label & Textarea"
@@ -153,23 +196,33 @@ import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@ubud-
 `}
         />
         <CodeSnippet
-          title="Google Map Geotagging"
+          title="Geotagging (Google Maps → OSM → manual)"
           code={`
 import { GeotaggingInput } from "@ubud-ui/react-ui-kit";
 
+// Rantai fallback otomatis:
+// 1. Google Maps  -> dipakai bila apiKey terisi dan API-nya sehat
+// 2. OSM gratis   -> MapLibre + OpenFreeMap + Photon (tanpa key), aktif saat
+//                    key kosong ATAU Google gagal (invalid key / billing / script error)
+// 3. Input manual -> saat OSM ikut gagal, atau kapan pun lewat toggle
 <div className="flex flex-col gap-2">
   <Label>Map Input</Label>
   <GeotaggingInput
     apiKey="*****"
     value={geoValue}
-    onChange={(val) => {
-      console.log(val, "onchange");
-    }}
-    onAddressChange={(val) => {
-      console.log(val, "onAddressChange");
-    }}
+    onChange={(val) => console.log(val, "onchange")}
+    onAddressChange={(val) => console.log(val, "onAddressChange")}
+    // opsi fallback / toggle (semuanya default true):
+    enableOsmFallback
+    allowManualInput
+    manualInputToggleLabel="Isi koordinat manual"
+    // tampilan peta OSM:
+    osmStyle="liberty"
   />
 </div>
+
+// Tanpa apiKey sama sekali -> langsung mode OSM, Google Maps tidak ikut dimuat
+<GeotaggingInput value={geoValue} onChange={(val) => setGeoValue(val)} />
 `}
         />
       </UsageDocs>
