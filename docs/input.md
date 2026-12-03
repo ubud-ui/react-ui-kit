@@ -131,3 +131,18 @@ Leaving `apiKey` out skips Google Maps entirely (no script is downloaded) and re
 | `disabled`               | `boolean`                                                 | `false`                  | Disables the whole component.                                                                              |
 
 > The free mode loads MapLibre GL JS (~90 kB gzipped) and its CSS from jsDelivr on demand, so the ui-kit bundle stays untouched for consumers who only use Google Maps. Both maps are clamped to the Indonesia viewport, and OpenStreetMap/OpenFreeMap attribution is kept (licence requirement).
+
+### How Google failures are detected
+
+Google can look "fine" while being unusable, so three signals are watched:
+
+| Signal                                                                             | Catches                                                                                  |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `script.onerror`                                                                   | Maps JS API blocked (CSP, offline, ad blocker)                                           |
+| `window.gm_authFailure` + a Geocoder probe (`REQUEST_DENIED` / `OVER_QUERY_LIMIT`) | invalid key, unauthorized domain, billing not enabled                                    |
+| `tilesloaded` watchdog (8 s)                                                       | daily quota exhausted / project disabled — Google never calls `gm_authFailure` for these |
+
+Two behaviours worth knowing:
+
+- **The failure is remembered for the whole page session, per API key.** `gm_authFailure` fires only _once_ per script load, so the state is kept at module level and attributed to the key of the Maps script actually present in the DOM (the prop `apiKey` is only a fallback). Without that, a component mounted later (wizard `prev`/`next`, a dialog reopened) would see the cached script, create a new Google map, and stay stuck on a blank grey map because Google never reports the failure again. Keys that were never loaded are not affected.
+- **A map layer that has been mounted is hidden, never unmounted**, when another mode takes over. Google's internals keep referencing the map container and the SearchBox input from async promises; removing that DOM mid-flight throws `Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'` inside the Maps bundle. Hidden layers are also why switching back from the manual form is instant.

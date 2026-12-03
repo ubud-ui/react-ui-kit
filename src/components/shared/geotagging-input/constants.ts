@@ -16,6 +16,9 @@ export const INDONESIA_BOUNDS = {
 
 export const DEFAULT_CENTER = { lat: -6.2088, lng: 106.8456 }; // Jakarta
 
+/** Titik probe Geocoder untuk mendeteksi billing/kuota yang tidak dilaporkan gm_authFailure. */
+export const GOOGLE_BASE_CENTER = DEFAULT_CENTER;
+
 /** MapLibre GL JS v5 adalah rilis terakhir yang masih menyediakan build UMD. */
 export const MAPLIBRE_VERSION = "5.6.2";
 export const MAPLIBRE_SCRIPT_URL = `https://cdn.jsdelivr.net/npm/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.js`;
@@ -34,3 +37,10 @@ export const INDONESIA_BIAS_RECT = `${INDONESIA_BOUNDS.west},${INDONESIA_BOUNDS.
 
 /** Batas waktu style peta dimuat sebelum kami nyatakan mode OSM gagal. */
 export const OSM_LOAD_TIMEOUT_MS = 20000;
+
+/**
+ * Batas waktu tile Google Maps pertama kali tampil. Lewat batas ini tanpa satu
+ * pun event `tilesloaded` berarti peta tidak akan pernah berguna (kuota harian
+ * habis / billing belum aktif) — saat Google tidak memanggil gm_authFailure.
+ */
+export const GOOGLE_TILES_TIMEOUT_MS = 8000;

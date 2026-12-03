@@ -86,7 +86,11 @@ export function useMapLibreLoader(enabled: boolean): MapLibreLoaderState {
       return;
     }
     if (!isWebglSupported()) {
-      setState({ lib: null, isLoading: false, error: new Error("Peramban ini tidak mendukung WebGL sehingga peta tidak dapat ditampilkan") });
+      setState({
+        lib: null,
+        isLoading: false,
+        error: new Error("Peramban ini tidak mendukung WebGL sehingga peta tidak dapat ditampilkan"),
+      });
       return;
     }
 

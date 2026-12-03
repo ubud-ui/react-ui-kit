@@ -27,6 +27,7 @@ import {
   CursorArrowRaysIcon,
   GlobeAltIcon,
   ListBulletIcon,
+  MapIcon,
   PencilSquareIcon,
   PhotoIcon,
   RectangleGroupIcon,
@@ -93,6 +94,14 @@ const menus: SidebarTemplateMenuItem[] = [
     tooltip: "FormSection, FormField, validasi zod, form di Sheet",
     icon: ClipboardDocumentListIcon,
     path: "#form",
+    section: "Form & Input",
+  },
+  {
+    id: "geotagging",
+    title: "Geotagging Wizard",
+    tooltip: "Prev/next step + react-hook-form + fallback OSM/manual",
+    icon: MapIcon,
+    path: "#geotagging",
     section: "Form & Input",
   },
   // Tampilan Data

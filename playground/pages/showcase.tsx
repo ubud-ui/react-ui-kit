@@ -8,6 +8,7 @@ import { ChunkStorageSection } from "../widgets/chunk-storage/chunk-storage-sect
 import { ComboboxSection } from "../widgets/combobox/combobox-section";
 import { MultiComboboxSection } from "../widgets/multi-combobox/multi-combobox-section";
 import { FormsSection } from "../widgets/form/forms-section";
+import { GeotaggingSection } from "../widgets/geotagging/geotagging-section";
 import { DatesSection } from "../widgets/date-picker/dates-section";
 import { DialogsSection } from "../widgets/dialog/dialogs-section";
 import { DropdownsSection } from "../widgets/dropdown/dropdowns-section";
@@ -41,6 +42,7 @@ export const Showcase = () => (
     <ComboboxSection />
     <MultiComboboxSection />
     <FormsSection />
+    <GeotaggingSection />
     <TablesSection />
     <AccordionsSection />
     <FeedbackSection />

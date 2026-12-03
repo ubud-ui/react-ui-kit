@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/shadcn";
 import { cn } from "@/libs/utils";
 import { DEFAULT_CENTER } from "./constants";
@@ -91,17 +91,35 @@ export function GeotaggingInput(props: GeotaggingInputProps) {
       </p>
     ) : null;
 
+  /**
+   * Layer peta yang pernah aktif dibiarkan ter-mount dan hanya disembunyikan
+   * (display:none) saat mode lain tampil. Google Maps JS API menyimpan referensi
+   * ke container peta dan input SearchBox-nya, lalu mengaksesnya lagi dari promise
+   * async; kalau DOM-nya kita cabut saat mode berpindah (toggle manual, fallback
+   * OSM, wizard prev/next), Google melempar
+   * "Failed to execute 'observe' on 'IntersectionObserver': parameter 1 is not of type 'Element'".
+   */
+  const [googleLayerMounted, setGoogleLayerMounted] = useState(mapMode === "google");
+  const [osmLayerMounted, setOsmLayerMounted] = useState(mapMode === "osm");
+
+  useEffect(() => {
+    if (mapMode === "google") setGoogleLayerMounted(true);
+    if (mapMode === "osm") setOsmLayerMounted(true);
+  }, [mapMode]);
+
+  const googleActive = !showManual && mapMode === "google";
+  const osmActive = !showManual && mapMode === "osm";
+
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      {!showManual && mapMode === "google" ? (
-        // Keyed fragments memaksa remount penuh saat mode berpindah — tanpa ini
-        // React memakai ulang container peta sebagai grid input manual sehingga
-        // peta menutupi field input.
-        <Fragment key="google-mode">
-          <GoogleMapsLayer {...layerProps} isLoaded={isGoogleLoaded} onUnavailable={handleGoogleUnavailable} />
-        </Fragment>
-      ) : !showManual && mapMode === "osm" ? (
-        <Fragment key="osm-mode">
+      {hasApiKey && googleLayerMounted && (
+        <div className={cn("flex flex-col gap-2", !googleActive && "hidden")}>
+          <GoogleMapsLayer {...layerProps} isLoaded={isGoogleLoaded} visible={googleActive} onUnavailable={handleGoogleUnavailable} />
+        </div>
+      )}
+
+      {osmLayerMounted && (
+        <div className={cn("flex flex-col gap-2", !osmActive && "hidden")}>
           {googleFailed && (
             <p className="text-xs text-muted-foreground">
               Google Maps tidak dapat dimuat
@@ -110,17 +128,17 @@ export function GeotaggingInput(props: GeotaggingInputProps) {
             </p>
           )}
           <OsmMapsLayer {...layerProps} osmStyle={osmStyle} osmStyleUrl={osmStyleUrl} onUnavailable={handleOsmUnavailable} />
-        </Fragment>
-      ) : (
-        <Fragment key="manual-mode">
-          <ManualCoordinateInput
-            value={currentValue}
-            onChange={handleChange}
-            disabled={disabled}
-            notice={manualNotice}
-            googleUnavailable={googleUnavailable}
-          />
-        </Fragment>
+        </div>
+      )}
+
+      {showManual && (
+        <ManualCoordinateInput
+          value={currentValue}
+          onChange={handleChange}
+          disabled={disabled}
+          notice={manualNotice}
+          googleUnavailable={googleUnavailable}
+        />
       )}
 
       {/* Toggle manual <-> peta. Tidak ditampilkan bila memang tidak ada peta yang bisa dipakai. */}

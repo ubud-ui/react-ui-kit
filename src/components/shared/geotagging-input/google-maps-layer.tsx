@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useRef } from "react";
 import { Input } from "@/components/shadcn";
-import { INDONESIA_BOUNDS } from "./constants";
+import { GOOGLE_TILES_TIMEOUT_MS, INDONESIA_BOUNDS } from "./constants";
 import type { GeotaggingLayerProps } from "./types";
 
 interface GoogleMapsLayerProps extends GeotaggingLayerProps {
   /** Scripts Maps JS API sudah termuat (dari useGoogleMapsLoader). */
   isLoaded: boolean;
+  /**
+   * Layer ini sedang terlihat. Induk menahan layer ini tetap ter-mount saat
+   * mode lain aktif (display:none) supaya DOM yang masih dipegang Google /
+   * SearchBox tidak hilang tiba-tiba — itu yang memicu error internal
+   * "Failed to execute 'observe' on 'IntersectionObserver'".
+   */
+  visible?: boolean;
 }
 
 /**
@@ -15,6 +22,7 @@ interface GoogleMapsLayerProps extends GeotaggingLayerProps {
  */
 export function GoogleMapsLayer({
   isLoaded,
+  visible = true,
   value,
   onChange,
   onAddressChange,
@@ -32,6 +40,7 @@ export function GoogleMapsLayer({
   const markerRef = useRef<any>(null);
   const searchBoxRef = useRef<any>(null);
   const geocoderRef = useRef<any>(null);
+  const tilesWatchdogRef = useRef<number | null>(null);
 
   const emitChange = useCallback(
     (lat: number, lng: number) => {
@@ -111,6 +120,26 @@ export function GoogleMapsLayer({
 
     mapRef.current = map;
     markerRef.current = marker;
+
+    // Script bisa termuat dan Map bisa dibuat walaupun peta pada akhirnya tidak
+    // pernah menyajikan tile — misalnya kuota harian Maps Demo Key habis atau
+    // billing belum aktif, di mana Google TIDAK memanggil gm_authFailure lagi.
+    // Peta semacam ini terlihat seperti kanvas kosong, jadi kita awasi event
+    // tilesloaded dan anggap Maps tidak tersedia bila tidak pernah fires.
+    let tilesRendered = false;
+    const tilesListener = window.google.maps.event.addListenerOnce(map, "tilesloaded", () => {
+      tilesRendered = true;
+      if (tilesWatchdogRef.current !== null) {
+        window.clearTimeout(tilesWatchdogRef.current);
+        tilesWatchdogRef.current = null;
+      }
+    });
+    tilesWatchdogRef.current = window.setTimeout(() => {
+      if (tilesRendered) return;
+      window.google?.maps?.event?.removeListener(tilesListener);
+      onUnavailable?.(new Error("Google Maps tidak dapat menampilkan peta (kuota harian habis atau billing belum aktif)"));
+    }, GOOGLE_TILES_TIMEOUT_MS);
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded, defaultZoom, defaultCenter, disabled, emitChange, reverseGeocode, onUnavailable]);
 
@@ -172,10 +201,24 @@ export function GoogleMapsLayer({
   }, [value?.latitude, value?.longitude]);
 
   // =========================================================
+  // RESIZE SAAT KEMBALI TERLIHAT
+  // =========================================================
+  // Peta yang sempat display:none menyimpan ukuran lama (0x0) → tile hanya
+  // ter-render sebagian sampai kita paksa layout ulang.
+  useEffect(() => {
+    if (!visible || !mapRef.current || !window.google?.maps) return;
+    window.google.maps.event.trigger(mapRef.current, "resize");
+  }, [visible]);
+
+  // =========================================================
   // CLEANUP
   // =========================================================
   useEffect(() => {
     return () => {
+      if (tilesWatchdogRef.current !== null) {
+        window.clearTimeout(tilesWatchdogRef.current);
+        tilesWatchdogRef.current = null;
+      }
       if (searchBoxRef.current) {
         window.google?.maps?.event?.clearInstanceListeners(searchBoxRef.current);
         searchBoxRef.current = null;
