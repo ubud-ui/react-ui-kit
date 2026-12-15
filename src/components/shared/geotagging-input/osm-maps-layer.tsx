@@ -299,8 +299,11 @@ export function OsmMapsLayer({
         })
         .catch((error: Error) => {
           if (controller.signal.aborted || error.name === "AbortError") return;
+          // Kegagalan pencarian tidak ditampilkan sebagai pesan error di UI — cukup
+          // dicatat untuk debugging, daftar saran tetap kosong.
+          console.warn("[GeotaggingInput] pencarian lokasi gagal", error);
           setResults([]);
-          setSearchError(error.message);
+          setSearchError(null);
         })
         .finally(() => !controller.signal.aborted && setSearching(false));
     }, 400);

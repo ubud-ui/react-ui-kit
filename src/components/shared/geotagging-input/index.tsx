@@ -82,15 +82,6 @@ export function GeotaggingInput(props: GeotaggingInputProps) {
     defaultCenter,
   };
 
-  const manualNotice =
-    !manualToggled && mapMode === null ? (
-      <p className="text-sm text-destructive">
-        {googleUnavailable && osmError
-          ? "Gagal memuat Google Maps dan peta OpenStreetMap. Silakan isi koordinat secara manual di bawah ini."
-          : "Peta tidak tersedia. Silakan isi koordinat secara manual di bawah ini."}
-      </p>
-    ) : null;
-
   /**
    * Layer peta yang pernah aktif dibiarkan ter-mount dan hanya disembunyikan
    * (display:none) saat mode lain tampil. Google Maps JS API menyimpan referensi
@@ -120,25 +111,15 @@ export function GeotaggingInput(props: GeotaggingInputProps) {
 
       {osmLayerMounted && (
         <div className={cn("flex flex-col gap-2", !osmActive && "hidden")}>
-          {googleFailed && (
-            <p className="text-xs text-muted-foreground">
-              Google Maps tidak dapat dimuat
-              {googleLoadError ? ` (${googleLoadError.message})` : googleInitError ? ` (${googleInitError})` : ""} — memakai peta
-              OpenStreetMap gratis.
-            </p>
-          )}
+          {/* Catatan fallback Google → OSM sengaja tidak ditampilkan — user cukup
+              melihat peta yang berfungsi. Penyebab kegagalannya tetap tercatat di
+              googleLoadError/googleInitError bila nanti perlu ditampilkan. */}
           <OsmMapsLayer {...layerProps} osmStyle={osmStyle} osmStyleUrl={osmStyleUrl} onUnavailable={handleOsmUnavailable} />
         </div>
       )}
 
       {showManual && (
-        <ManualCoordinateInput
-          value={currentValue}
-          onChange={handleChange}
-          disabled={disabled}
-          notice={manualNotice}
-          googleUnavailable={googleUnavailable}
-        />
+        <ManualCoordinateInput value={currentValue} onChange={handleChange} disabled={disabled} googleUnavailable={googleUnavailable} />
       )}
 
       {/* Toggle manual <-> peta. Tidak ditampilkan bila memang tidak ada peta yang bisa dipakai. */}
