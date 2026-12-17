@@ -56,10 +56,16 @@ export const DateRangePicker = ({
   }, [value]);
 
   const handleSetTimestamp = (range: DateRange): DateRange => {
-    if (range.to && range.to != range.from) {
-      range.to.setHours(23);
-      range.to.setMinutes(59);
-      range.to.setSeconds(59);
+    if (range.to) {
+      // A single click on one day yields the same Date instance for `from`
+      // and `to`; clone before mutating so `from` stays at 00:00:00 while
+      // `to` covers the whole day (23:59:59), even for a same-day range.
+      const to = new Date(range.to);
+      to.setHours(23);
+      to.setMinutes(59);
+      to.setSeconds(59);
+
+      return { ...range, to };
     }
 
     return range;
