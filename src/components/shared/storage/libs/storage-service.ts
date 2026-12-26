@@ -17,6 +17,11 @@ function getConfig(): StorageConfig {
 export function createStorageService(): StorageService {
   const config = getConfig();
 
+  // Per-call isAdmin wins; otherwise fall back to the provider-level config flag.
+  function resolveBasePath(isAdmin?: boolean): string {
+    return (isAdmin ?? config.isAdmin) ? "/v1/admin" : "/v1";
+  }
+
   function uploadFile(bucket: StorageBucket, file: File, isAdmin?: boolean): Promise<StorageFile> {
     return new Promise(async (resolve, reject) => {
       const formData = new FormData();
@@ -24,9 +29,7 @@ export function createStorageService(): StorageService {
 
       const token = resolveToken(config.accessTokenKey || "ubud.oauth_access_token");
 
-      const path = isAdmin
-        ? `/v1/admin/buckets/${bucket}/files/upload`
-        : `/v1/buckets/${bucket}/files/upload`;
+      const path = `${resolveBasePath(isAdmin)}/buckets/${bucket}/files/upload`;
 
       const res = await fetch(`${config.endpoint}${path}`, {
         method: "POST",
@@ -52,11 +55,11 @@ export function createStorageService(): StorageService {
     });
   }
 
-  function getFile(fileId: string): Promise<StorageFile> {
+  function getFile(fileId: string, isAdmin?: boolean): Promise<StorageFile> {
     return new Promise(async (resolve, reject) => {
       const token = resolveToken(config.accessTokenKey || "ubud.oauth_access_token");
 
-      const res = await fetch(`${config.endpoint}/v1/files/${fileId}`, {
+      const res = await fetch(`${config.endpoint}${resolveBasePath(isAdmin)}/files/${fileId}`, {
         method: "GET",
         headers: token ? {
           "Accept": "application/json",
@@ -81,11 +84,11 @@ export function createStorageService(): StorageService {
     });
   }
 
-  function getFiles(fileIds: string[]): Promise<StorageFile[]> {
+  function getFiles(fileIds: string[], isAdmin?: boolean): Promise<StorageFile[]> {
     return new Promise(async (resolve, reject) => {
       const token = resolveToken(config.accessTokenKey || "ubud.oauth_access_token");
 
-      const res = await fetch(`${config.endpoint}/v1/files/download-links`, {
+      const res = await fetch(`${config.endpoint}${resolveBasePath(isAdmin)}/files/download-links`, {
         method: "POST",
         headers: token ? {
           "Accept": "application/json",

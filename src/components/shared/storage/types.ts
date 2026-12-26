@@ -15,11 +15,14 @@ export interface StorageFile {
 export type StorageConfig = {
   endpoint: string;
   accessTokenKey?: string;
+  // When true, all storage calls target the admin-scoped API (/v1/admin/...).
+  // Per-call isAdmin overrides still win over this default.
+  isAdmin?: boolean;
 }
 
 export interface StorageService {
   config: StorageConfig;
   uploadFile: (bucket: StorageBucket, file: File, isAdmin?: boolean) => Promise<StorageFile>;
-  getFile: (fileId: string) => Promise<StorageFile>;
-  getFiles: (fileIds: string[]) => Promise<StorageFile[]>;
+  getFile: (fileId: string, isAdmin?: boolean) => Promise<StorageFile>;
+  getFiles: (fileIds: string[], isAdmin?: boolean) => Promise<StorageFile[]>;
 }
